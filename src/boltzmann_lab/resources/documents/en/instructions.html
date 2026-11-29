@@ -1,551 +1,296 @@
-<h1>User Guide</h1>
-<p>Welcome to the interactive particle motion simulation environment!</p>
-<p>This program provides a visual way to explore physical processes involving particle motion and distribution,
-    interactions with a potential energy field, and different types of barriers.</p>
-<p>With this simulation, you can create your own energy landscapes, observe changes in the spatial distribution of
-    particles, investigate statistical patterns, and conduct virtual experiments, including experiments involving
-    Maxwell's demon.</p>
-<p>The program combines visual simulation with statistical analysis tools, allowing you to compare numerical experiments
-    with theoretical predictions from statistical physics.</p>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instructions · Boltzmann Distribution Laboratory</title>
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Laboratory user guide</h1>
+  <p>Watch molecules move, compare their distribution with Boltzmann’s prediction, and set up your own experiments. In Guess the beginning, use the final positions of the molecules to work out where they started.</p>
+</header>
+<nav aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#lab">Gas laboratory</a></li>
+    <li><a href="#potential">Ready-made and custom graphs</a></li>
+    <li><a href="#controls">Settings and readings</a></li>
+    <li><a href="#partitions">Partition types</a></li>
+    <li><a href="#demon">Maxwell’s demon</a></li>
+    <li><a href="#game">Guess the beginning</a></li>
+    <li><a href="#experiments">Experiments to try</a></li>
+    <li><a href="#help">Troubleshooting</a></li>
+  </ol>
+</nav>
 
-<h2>1. Getting Started</h2>
-<h3>1.1. Launching the Simulation</h3>
-<p>When you open the program, you will see the main menu. To enter the simulation workspace, click <b>“Simulation”</b>.
-</p>
-<p>The simulation interface will open, displaying a visualization area, graphs of physical quantities, and a panel for
-    controlling system parameters.</p>
-<p>Please note that particles do not start moving immediately after you enter the workspace. You must first define the
-    system's potential energy.</p>
-<div class="instruction-image">
-    <p><b>Figure 1. Program Main Menu</b></p><img src="instruction/en/MainMenu.png" alt="Program main menu"
-        style="max-width: 100%; height: auto;">
-</div>
+<section id="start">
+<h2>Getting started</h2>
+<p>If you have the Windows build, open <b>BoltzmannLab.exe</b>. To run from the source project, follow the installation and launch steps in <b>README.md</b>.</p>
+<p>Use <b>Language</b> in the main menu to select <b>English</b> or <b>Русский</b>. <b>Instructions</b> opens this guide, <b>Theory (Russian)</b> explains the Boltzmann distribution in more detail, and <b>Authorship</b> introduces the people who made the program.</p>
+<figure>
+  <img src="../../images/guide/en/menu.png" alt="Main menu with a language selector and four buttons" loading="lazy">
+  <figcaption>Select Simulation to open the mode selection screen.</figcaption>
+</figure>
+<figure>
+  <img src="../../images/guide/en/modes.png" alt="Mode selection screen with two buttons" loading="lazy">
+  <figcaption>Gas laboratory opens the simulation. Guess the beginning opens the game.</figcaption>
+</figure>
+<p>You can also change the language in the left panel of either mode. <b>Mode selection</b> exits the current experiment. From there, <b>Main menu</b> takes you back to the help pages. Leaving a mode resets its settings, plots, and game score. To keep a record, write down the readings or take a screenshot using your computer before you leave.</p>
+</section>
 
-<h3>1.2. Setting the Potential Energy</h3>
-<p>The first step is to define the potential energy function <b>U(x)</b>, which describes how a particle's potential
-    energy depends on its horizontal position.</p>
-<p>Potential energy influences particle motion and the formation of their spatial distribution. In particular, at
-    thermal equilibrium, regions of lower potential energy are more favorable for particles, all other conditions being
-    equal.</p>
-<p>The program provides two ways to define the potential energy.</p>
-<h4>Method 1. Using a Preset Graph</h4>
+<section id="lab">
+<h2>Gas laboratory</h2>
+<p>Open <b>Simulation</b>, then <b>Gas laboratory</b>. The experiment starts immediately with 100 molecules, a repeating potential energy profile, and a partition made of obstacles. Select <b>Pause</b> to look around. <b>Start</b> resumes from the same state.</p>
+<figure>
+  <img src="../../images/guide/en/laboratory.png" alt="Controls on the left and plots with the molecule field on the right" loading="lazy">
+  <figcaption>The laboratory as it opens. Settings and readings are on the left. The plots and moving molecules are on the right.</figcaption>
+</figure>
+<p>The two sides scroll independently. Point at the side you want to move and use the mouse wheel or drag its scrollbar. Drag the divider to give either side more room. Select a plot heading or <b>System state</b> to collapse that section. Select it again to reopen it.</p>
+<h3>What you see in the vessel</h3>
+<p>Each dot represents a molecule. Molecules move around the vessel, collide with each other, and bounce off its walls. Potential energy affects their horizontal motion. In Normal mode, slower molecules look blue and faster ones look pale yellow. Dark blue areas of the background correspond to low parts of the energy plot. Warmer shades show higher parts. The yellow vertical line marks the center of mass, which is the average horizontal position of the molecules.</p>
+<h3>Your first experiment</h3>
 <ol>
-    <li>Find the <b>“Preset Graphs”</b> section in the control panel.</li>
-    <li>Select one of the available potential energy profiles.</li>
-    <li>Click <b>“Apply Preset”</b>.</li>
-    <li>The program will apply the selected U(x) function and automatically start the simulation.</li>
+<li>In <b>Partition</b>, set <b>Type</b> to <b>None</b>.</li>
+<li>Under <b>Ready-made graphs</b>, choose <b>Single well</b> and click <b>Apply selected graph</b>.</li>
+<li>Click <b>Redistribute</b>. More molecules should appear near the middle, at the bottom of the well. Compare the field with the blue bars and pink line in the lower plot.</li>
 </ol>
-<p>This method is recommended for first-time users and for experiments with predefined energy landscapes.</p>
-<div class="instruction-image">
-    <p><b>Figure 2. Selecting a Preset Potential Energy Profile</b></p><img src="instruction/en/GraphsList.png"
-        alt="List of preset graphs" style="max-width: 100%; height: auto;"><img src="instruction/en/ApplyDoneGraph.png"
-        alt="Applying a preset graph" style="max-width: 100%; height: auto;">
-</div>
-<h4>Method 2. Drawing a Custom Graph</h4>
-<p>If you want to define the conditions of particle motion yourself, use the potential energy drawing tool.</p>
+</section>
+
+<section id="potential">
+<h2>Ready-made and custom graphs</h2>
+<p>The upper plot, <b>Potential energy U(x)</b>, shows how energy changes from left to right. A low part is called a <b>well</b>. Molecules tend to spend more time in these areas. A raised part is called an <b>energy barrier</b>. A molecule needs enough energy from its motion to climb over it. The energy plot, the particle field, and the distribution bars all show the same left-to-right positions.</p>
+<h3>Choose a ready-made graph</h3>
+<p>Choose an option in <b>Ready-made graphs</b> and click <b>Apply selected graph</b>. The molecules continue moving from their current positions. Click <b>Redistribute</b> when you want to start with fresh positions and speeds.</p>
+<ul>
+<li><b>Flat</b> gives the same energy across the vessel. The predicted distribution is even across the field without a partition.</li>
+<li><b>Single well</b> has a low area in the center, where more molecules tend to collect.</li>
+<li><b>Double well</b> has two low areas separated by a rise.</li>
+<li><b>Barrier</b> has a raised area in the center.</li>
+<li><b>Periodic</b> has a repeating pattern of rises and wells across the field.</li>
+</ul>
+<h3>Draw your own graph</h3>
 <ol>
-    <li>Click <b>“Draw New Graph”</b>.</li>
-    <li>Move the mouse pointer into the upper graph area.</li>
-    <li>Hold down the left mouse button and draw a line <b>from left to right</b> to define the desired shape of U(x).
-    </li>
-    <li>When you finish drawing, click <b>“Done / Apply”</b>.</li>
-    <li>The program will apply the custom graph and automatically start the simulation.</li>
+<li>Click <b>Draw new potential</b>. The simulation stops and the upper plot opens for drawing.</li>
+<li>Hold down the left mouse button and draw a continuous line from left to right. For a first try, start near the bottom, draw a rise in the middle, then go back down. Release the button.</li>
+<li>To redraw it, start a new stroke or click <b>Clear</b>. Each stroke replaces the entire previous line.</li>
+<li>Click <b>Apply</b>. The green line shows the applied graph, and the simulation resumes.</li>
 </ol>
-<p>When drawing a graph, you can create regions with different potential energy values, forming energy minima, maxima,
-    and transition regions.</p>
-<p>For example, you can create a potential well—a region of reduced potential energy where particles tend to accumulate
-    at sufficiently low temperatures.</p>
-<p>Another option is a potential barrier, a region of increased energy that makes it more difficult for particles to
-    move between different parts of the system.</p>
-<div class="instruction-image">
-    <p><b>Figure 3. Creating a Custom Graph</b></p><img src="instruction/en/CustomGraphApply.png"
-        alt="Custom potential energy graph" style="max-width: 100%; height: auto;">
+<figure>
+  <img src="../../images/guide/en/drawing.png" alt="Yellow line with a single rise in the potential energy plot" loading="lazy">
+  <figcaption>The yellow line is the draft before you click Apply. The rise will become an energy barrier.</figcaption>
+</figure>
+<p>The program joins any gaps, extends the ends horizontally, and smooths the line slightly. The plot shows relative heights. Use <b>Energy scale</b> to set how strongly those heights affect motion.</p>
+</section>
+
+<section id="controls">
+<h2>Settings and readings</h2>
+<h3>Simulation parameters</h3>
+<figure class="narrow">
+  <img src="../../images/guide/en/parameters.png" alt="Playback buttons and five number fields" loading="lazy">
+  <figcaption>Type a value directly or use the arrows next to its field.</figcaption>
+</figure>
+<dl>
+<dt>Number of particles</dt><dd>From 1 to 2,000, depending on their size. Changing the number creates a new distribution. With more particles, the overall shape of the bars is easier to see.</dd>
+<dt>Particle radius, in pixels</dt><dd>From 1 to 5. Larger molecules take up more space, so the program limits how many can fit.</dd>
+<dt>Temperature</dt><dd>From 0 to 10 in model units. It sets the spread of starting speeds when you redistribute the molecules and is used to calculate the theoretical line. After changing it, click <b>Redistribute</b> to start the experiment with new speeds. Speeds change as molecules move and collide.</dd>
+<dt>Energy scale</dt><dd>From 0 to 12. At zero, the heights on the plot have no effect on motion. A higher value makes raised areas harder to cross.</dd>
+<dt>Playback speed</dt><dd>From 0.05× to 8×. Use 1× for normal speed. Below 1×, individual collisions are easier to watch. Above 1×, you can see the outcome sooner.</dd>
+<dt>Redistribute</dt><dd>Gives the molecules fresh positions and speeds based on the current energy graph and temperature. You can use this button while paused.</dd>
+</dl>
+<h3>Probability distribution</h3>
+<p>The blue bars show how the molecules are distributed across the width of the field at that moment. A taller bar means more molecules per unit of width. The pink <b>Boltzmann theory</b> line shows the expected equilibrium distribution at the selected temperature and energy scale for a vessel without a partition. Compare the locations of the peaks and dips. Individual bars rise and fall as molecules move. Very tall bars can extend beyond the top of the plot.</p>
+<p>For a clear comparison, remove the partition and increase the number of particles. The program warns you when there are fewer than 20 particles and the bars provide only a rough picture. After changing the conditions, let the system run for a while or click <b>Redistribute</b>.</p>
+<h3>System state</h3>
+<figure class="narrow">
+  <img src="../../images/guide/en/readings.png" alt="Rows showing the current system readings" loading="lazy">
+  <figcaption>Readings change during the experiment. Click System state to hide or show them.</figcaption>
+</figure>
+<dl>
+<dt>Center of mass</dt><dd>The average horizontal position. Zero is the left edge, one is the right edge, and 0.50 is the middle.</dd>
+<dt>Entropy</dt><dd>Shows how evenly the molecules are spread across sections of the field. With the same plot settings, a more even spread gives a higher value.</dd>
+<dt>Effective temperature</dt><dd>Calculated from the energy of the molecules’ current motion. It can differ from the value in the <b>Temperature</b> field.</dd>
+<dt>Mean potential energy</dt><dd>The average potential energy of the molecules at their current positions.</dd>
+<dt>Free energy</dt><dd>A reading that combines mean potential energy, the selected temperature, and entropy. It helps you compare states under the same settings.</dd>
+</dl>
+<h3>Free energy over time</h3>
+<p>Click <b>Free energy F(t)</b> above the field. This opens the free energy plot and collapses the potential energy plot. The yellow line shows how free energy changes over time. The dot marks the latest recorded value. Model time stops when you pause and when Maxwell’s demon is waiting for a decision. The line can fluctuate. While the plot is collapsed, it keeps recording and the latest value is shown under <b>System state</b>.</p>
+<figure>
+  <img src="../../images/guide/en/free-energy.png" alt="Yellow free energy line with a dot at its end" loading="lazy">
+  <figcaption>Free energy in an experiment with a moving partition. The horizontal axis shows time within the model.</figcaption>
+</figure>
+<p>The plot starts over when you apply or clear a potential energy graph, change the number of particles, temperature, or energy scale, redistribute the molecules, or reset after the temperature limit is reached.</p>
+</section>
+
+<section id="partitions">
+<h2>Partition types</h2>
+<p>In <b>Normal</b> mode, go to <b>Partition</b> and choose a <b>Type</b> and <b>Position</b>. A position of 0.50 is the middle of the vessel. To move a partition with the mouse, drag its line on the field or use the thin guide running through the obstacles. During a run, it moves gradually toward the selected position. On pause, it moves at once. The program limits how far it can move when the gas is tightly compressed.</p>
+<h3>No partition and a solid partition</h3>
+<p><b>None</b> leaves the entire vessel open. <b>Solid</b> puts a wall with no openings across the field. Molecules bounce back and stay on their side.</p>
+<figure>
+  <img src="../../images/guide/en/solid.png" alt="Solid red wall between two parts of the field" loading="lazy">
+  <figcaption>The red line is the wall. The yellow line is the center of mass.</figcaption>
+</figure>
+<h3>Porous partition</h3>
+<p><b>Porous</b> lets a molecule through when it is headed into an opening and can fit entirely inside it. <b>Pore size, in pixels</b> sets the height of the openings. A molecule can pass through only if the opening is larger than its diameter, which is twice its radius.</p>
+<figure>
+  <img src="../../images/guide/en/porous.png" alt="Red wall with several gaps" loading="lazy">
+  <figcaption>The gaps in the red wall are the openings.</figcaption>
+</figure>
+<h3>Scatterers</h3>
+<p><b>Scatterers</b> are separate obstacles that molecules bounce off. Under <b>Shape</b>, choose <b>Circles</b>, <b>Ellipses</b>, <b>Triangles</b>, or <b>Mixed</b>. <b>Count per row</b>, <b>Rows</b>, and <b>Size, in pixels</b> control their arrangement and size. <b>Rotation</b> is measured in degrees and is most visible with ellipses and triangles. <b>Size increases left to right</b> and <b>Size decreases left to right</b> use five vertical rows of circles of varying size.</p>
+<div class="pair">
+<figure>
+  <img src="../../images/guide/en/barrier-controls.png" alt="Controls for obstacle shape, count, size, rows, and rotation" loading="lazy">
+  <figcaption>Settings for elliptical obstacles.</figcaption>
+</figure>
+<figure>
+  <img src="../../images/guide/en/scatterers.png" alt="Tilted ellipses and a thin guide on the field" loading="lazy">
+  <figcaption>Molecules can travel between obstacles. The thin guide marks the center of the partition.</figcaption>
+</figure>
 </div>
-<div class="instruction-note">
-    <p><b>Important!</b> The simulation will not start until potential energy has been defined. To start particle
-        motion, apply a preset graph or finish creating your own.</p>
-</div>
-<h3>1.3. Controlling Playback</h3>
-<p>After you define the potential energy, the simulation starts automatically.</p>
-<p>Use the <b>“Pause / Start”</b> button to control playback.</p>
+<h3>Semi-permeable partition</h3>
+<p><b>Semi-permeable</b> lets molecules pass by chance. Set <b>Left-to-right passage probability</b> and <b>Right-to-left passage probability</b> separately. At 0, molecules always bounce back. At 1, they always pass. At 0.50, about half of the attempts succeed. A brighter arrow on the field means a higher probability in that direction.</p>
+<figure>
+  <img src="../../images/guide/en/semipermeable.png" alt="Dashed purple partition with arrows of different brightness" loading="lazy">
+  <figcaption>Here, molecules are more likely to pass from left to right.</figcaption>
+</figure>
+<h3>Work done by a moving partition</h3>
+<p>When <b>The partition does work</b> is checked, its speed affects how molecules bounce. A gas generally heats as it is compressed and cools as it expands. With the box unchecked, molecules bounce as they would from a stationary wall. Try moving a solid partition with a flat energy graph and compare the effective temperature before and after the move.</p>
+<figure class="recording">
+  <video controls playsinline width="1536" height="960" preload="metadata" poster="../../images/guide/en/moving-barrier.png" aria-label="A solid partition moves while the distribution bars change">
+    <source src="../../images/guide/en/moving-barrier.webm" type="video/webm">
+  </video>
+  <figcaption>The red partition moves left and then returns. The wall position and effective temperature are shown on the left, and the vessel and histogram on the right.</figcaption>
+</figure>
+</section>
+
+<section id="demon">
+<h2>Maxwell’s demon</h2>
+<p>At the top of the left panel, select <b>Maxwell's demon</b> under <b>Mode</b>. A pale dashed partition appears. Use the <b>Position</b> field to move it. If there are more than 60 molecules when you switch modes, the program reduces the number to 40.</p>
+<h3>Make a decision by hand</h3>
+<p>With the initial rules, the program asks what to do with a molecule at the partition. A yellow ring marks the molecule. Below the field, the panel shows its color, speed, direction, and the number of molecules waiting. Movement pauses while a decision is pending.</p>
 <ul>
-    <li><b>Pause</b> temporarily stops the simulation so you can examine the current particle positions and statistical
-        values.</li>
-    <li><b>Start</b> resumes the simulation after a pause.</li>
+<li>Click <b>Let through</b>, press the space bar, or press the right arrow key to send the molecule to the other side.</li>
+<li>Click <b>Reflect</b>, press the <kbd>Esc</kbd> key, or press the left arrow key to send it back.</li>
 </ul>
-<p>Pausing is especially useful in experiments where you need to capture and analyze a particular state of the system.
-</p>
-
-<h2>2. Program Interface</h2>
-<p>The workspace consists of several functional areas. Each displays particular physical characteristics or provides
-    controls for the simulation.</p>
-<div class="instruction-image">
-    <p><b>Figure 4. Simulation Interface Overview</b></p><img src="instruction/en/UI.png"
-        alt="Simulation interface overview" style="max-width: 100%; height: auto;">
-</div>
-<h3>2.1. Upper Graph — Potential Energy U(x)</h3>
-<p>The upper part of the visualization area displays the potential energy graph <b>U(x)</b>.</p>
-<p>The horizontal coordinate x indicates the particle's position in the system, while U(x) describes its potential
-    energy at that position.</p>
-<p>The shape of the graph determines the energy landscape in which particles move.</p>
-<p>The main features of this landscape are:</p>
+<figure>
+  <img src="../../images/guide/en/demon-decision.png" alt="Yellow ring near the partition and two decision buttons below the field" loading="lazy">
+  <figcaption>The demon is waiting for a decision. The yellow ring shows which molecule you are deciding about.</figcaption>
+</figure>
+<h3>Coloring and passage rules</h3>
+<p><b>Particle coloring</b> controls what you see. With <b>Fixed colors</b>, each molecule gets one of up to three colors at random. Set <b>Number of colors</b> and click <b>Recolor particles</b> to assign the colors again. With <b>By speed</b>, molecules above the coloring threshold are red and the others are blue. A molecule can change color when its speed crosses the threshold.</p>
+<p><b>Passage rules</b> control the partition. With <b>By color</b>, set a rule for each visible color. With <b>By speed</b>, set a separate passage threshold and rules for the slow and fast groups. A molecule exactly at the threshold belongs to the slow group. Speed takes both horizontal and vertical motion into account. You can set the coloring and passage thresholds to the same value so the displayed colors match the two speed groups.</p>
 <ul>
-    <li><b>Potential well</b> — a region where potential energy is lower than in neighboring areas.</li>
-    <li><b>Potential barrier</b> — a region of increased potential energy that requires sufficient mechanical energy to
-        cross.</li>
-    <li><b>Horizontal section</b> — a region of constant potential energy where no force arises from the horizontal
-        potential gradient.</li>
-    <li><b>Sloped section</b> — a region where potential energy changes with position and a force acts on the particle
-        according to the derivative of potential energy.</li>
+<li><b>Let through left to right</b> and <b>Let through right to left</b> allow crossing in the selected direction.</li>
+<li><b>Always let through</b> allows crossing in both directions.</li>
+<li><b>Never let through</b> sends every attempt to the <b>otherwise</b> rule.</li>
+<li><b>otherwise</b> applies when the selected rule does not allow passage. <b>Ask</b> pauses the simulation for a decision. <b>Reflect</b> sends the molecule back automatically.</li>
 </ul>
-<p>In one dimension, force and potential energy are related by:</p>
-<p class="formula">F(x) = −dU(x)/dx</p>
-<p>Thus, the force points in the direction of decreasing potential energy.</p>
-<div class="instruction-image">
-    <p><b>Figure 5. Example of a Potential Barrier</b></p><img src="instruction/en/BarrierGraph.png"
-        alt="Example of a potential barrier" style="max-width: 100%; height: auto;">
-</div>
+<figure class="narrow">
+  <img src="../../images/guide/en/demon-settings.png" alt="Separate coloring and passage thresholds with slow and fast rules" loading="lazy">
+  <figcaption>Both lists are set to By speed. Fast molecules can cross to the right and slow ones to the left. In other cases they bounce back.</figcaption>
+</figure>
+<p>For an experiment with fixed colors, choose two colors and <b>By color</b> passage rules. Allow red molecules through from left to right and green ones from right to left. For both groups, set <b>otherwise</b> to <b>Reflect</b>. If a molecule is still waiting, handle it with one of the buttons below the field. Then watch the two colors gather on opposite sides.</p>
+</section>
 
-<h3>2.2. Particle Field — Motion Visualization</h3>
-<p>The central part of the interface is the field in which particles move.</p>
-<p>Each particle is displayed as a colored circle. Its position changes during the simulation according to the rules of
-    motion and interaction implemented in the program.</p>
-<h4>Speed Color Coding</h4>
-<p>A particle's color provides an approximate indication of its speed.</p>
-<ul>
-    <li><b>Light blue shades</b> indicate relatively slow particles.</li>
-    <li><b>Intermediate shades</b> indicate particles moving at moderate speeds.</li>
-    <li><b>Yellow and red shades</b> indicate the fastest particles.</li>
-</ul>
-<p>This color scale lets you observe differences in particle speeds and changes in their kinetic states.</p>
-<h4>Particle Field Background</h4>
-<p>The background color represents the spatial distribution of potential energy U(x).</p>
-<p>This allows you to compare particle positions with the energy landscape and observe how potential energy affects
-    their spatial distribution.</p>
-<h4>Center-of-Mass Line</h4>
-<p>The yellow vertical line indicates the horizontal position of the particle system's center of mass.</p>
-<p>If all particles have equal masses, the center-of-mass position is the arithmetic mean of their horizontal
-    coordinates:</p>
-<p class="formula">x<sub>cm</sub> = (1/N) Σ x<sub>i</sub></p>
-<p>Here, N is the total number of particles, and x<sub>i</sub> is the horizontal coordinate of the i-th particle.</p>
-<p>Changes in this line's position reveal shifts in the system's center of mass, for example when particles accumulate
-    in a particular region.</p>
-<div class="instruction-image">
-    <p><b>Figure 6. Particle Motion Field</b></p><img src="instruction/en/MainField.png" alt="Particle motion field"
-        style="max-width: 100%; height: auto;">
-</div>
-
-<h3>2.3. Lower Graph — Particle Distribution</h3>
-<p>The lower graph is intended for statistical analysis of the particles' spatial distribution.</p>
-<p>It displays both the experimental distribution obtained from the simulation and a theoretical curve based on the
-    Boltzmann distribution.</p>
-<h4>Experimental Histogram</h4>
-<p>The histogram shows how particles are distributed along the horizontal coordinate.</p>
-<p>To construct it, the space is divided into intervals. The number of particles in each interval is used to form the
-    experimental distribution.</p>
-<p>As particles move, the histogram changes to reflect the current state of the system.</p>
-<h4>Theoretical Boltzmann Curve</h4>
-<p>The theoretical curve describes the expected equilibrium distribution of particles in a potential field.</p>
-<p>In the arbitrary units used by the program, the relationship is:</p>
-<p class="formula">p(x) ∝ exp(−U(x)/T)</p>
-<p>where:</p>
-<ul>
-    <li><b>p(x)</b> is the probability density of finding a particle near position x;</li>
-    <li><b>U(x)</b> is the particle's potential energy at that position;</li>
-    <li><b>T</b> is the system's temperature parameter;</li>
-    <li><b>exp</b> is the exponential function.</li>
-</ul>
-<p>The normalized distribution can be written as:</p>
-<p class="formula">p(x) = exp(−U(x)/T) / Z</p>
-<p>where Z is the normalization factor:</p>
-<p class="formula">Z = ∫ exp(−U(x)/T) dx</p>
-<p>Integration is performed over the range of horizontal coordinates accessible to particles.</p>
-<p>The formula shows that regions of lower potential energy have a higher equilibrium probability of containing a
-    particle, all other conditions being equal.</p>
-<p>As temperature increases, differences in potential energy have a weaker effect on the distribution.</p>
-<p>Conversely, as temperature decreases, particles become more concentrated in energetically favorable regions.</p>
-<div class="instruction-note">
-    <p><b>Note.</b> The theoretical Boltzmann curve describes an equilibrium distribution. During transient processes,
-        in the presence of impermeable barriers, or when special particle-sorting rules are active, the experimental
-        histogram may differ significantly from this curve.</p>
-</div>
-<div class="instruction-image">
-    <p><b>Figure 7. Comparing Experimental and Theoretical Distributions</b></p><img src="instruction/en/hist.png"
-        alt="Histogram and theoretical Boltzmann curve" style="max-width: 100%; height: auto;">
-</div>
-
-<h3>2.4. Statistics Bar</h3>
-<p>The statistics bar displays the main quantitative characteristics of the system.</p>
-<p>It lets you monitor changes in physical quantities directly during the simulation.</p>
-<h4>Center of Mass</h4>
-<p>Displays the current horizontal coordinate of the particles' center of mass.</p>
-<p>This value allows you to quantify shifts in the particle distribution relative to its initial state.</p>
-<h4>Entropy</h4>
-<p>Entropy is used to characterize the spatial distribution of particles.</p>
-<p>The program uses the expression:</p>
-<p class="formula">S = −Σ p<sub>i</sub> ln(p<sub>i</sub>)</p>
-<p>where p<sub>i</sub> is the fraction of particles in the i-th spatial interval.</p>
-<p>The sum is taken over all histogram intervals. An empty interval contributes zero.</p>
-<p>This quantity represents the information entropy of the discrete spatial distribution.</p>
-<p>For a fixed number of equal-width intervals, a more uniform particle distribution generally corresponds to higher
-    entropy, while a strong concentration of particles in a small region corresponds to lower entropy.</p>
-<p>Note that this quantity characterizes the spatial distribution only; it is not the system's complete thermodynamic
-    entropy.</p>
-<h4>Temperature</h4>
-<p>Temperature characterizes the kinetic state of particles and is related to their average kinetic energy.</p>
-<p>During the simulation, its value helps you assess changes in the intensity of particle motion.</p>
-<h4>Particle Counts on Either Side of the Barrier</h4>
-<p>When a barrier is present, the program displays the number of particles to its left and right.</p>
-<p>These values are particularly useful for studying barrier permeability, directional particle transport, and Maxwell's
-    demon.</p>
-
-<h2>3. Configuring Simulation Parameters</h2>
-<p>The control panel lets you change the system's main parameters and investigate how different conditions affect
-    particle motion and distribution.</p>
-<div class="instruction-image">
-    <p><b>Figure 8. Simulation Parameters Panel</b></p><img src="instruction/en/panel.png"
-        alt="Simulation parameters panel" style="max-width: 100%; height: auto;">
-</div>
-<h3>3.1. Number of Particles</h3>
-<p>The <b>“Number of Particles”</b> parameter determines how many particles participate in the simulation.</p>
-<p>Increasing the number of particles lets you observe a larger system and obtain more statistically stable
-    distributions.</p>
-<p>With a small number of particles, random fluctuations in the histogram can be particularly noticeable.</p>
-<p>With more particles, the experimental distribution generally becomes smoother at equilibrium and reproduces the
-    expected statistical patterns more closely.</p>
-<p>However, increasing the number of particles also increases the computational load.</p>
-<h3>3.2. Particle Radius</h3>
-<p>The <b>“Radius”</b> parameter determines the geometric size of particles.</p>
-<p>It affects their visual appearance and their ability to pass through narrow openings and between obstacles.</p>
-<p>In particular, when using a porous barrier, a particle can pass through an opening only if its size allows it to fit.
-</p>
-<p>Changing the radius therefore lets you investigate how the permeability of geometric barriers depends on particle
-    size.</p>
-<h3>3.3. Temperature T</h3>
-<p>Temperature is one of the key simulation parameters.</p>
-<p>It is related to the particles' average kinetic energy and determines the nature of their thermal motion.</p>
-<p>As temperature increases, particles move faster on average, and the effect of potential barriers on their spatial
-    distribution becomes less pronounced.</p>
-<p>As temperature decreases, average speeds decrease and the relative influence of potential energy increases.</p>
-<p>At low temperatures, particles may become concentrated primarily in potential wells.</p>
-<p>Temperature also appears in the Boltzmann equilibrium distribution, so changing it directly affects the shape of the
-    theoretical curve.</p>
-<h3>3.4. Energy Scale</h3>
-<p>The <b>“Energy Scale”</b> parameter lets you change the relative magnitude of potential energy.</p>
-<p>It determines how strongly the chosen energy landscape affects particles compared with their characteristic thermal
-    energy.</p>
-<p>Increasing the energy scale:</p>
-<ul>
-    <li>Makes potential wells more energetically pronounced.</li>
-    <li>Strengthens the effect of potential barriers on particle motion.</li>
-    <li>May make the equilibrium distribution less uniform.</li>
-    <li>May increase particle concentration in regions of low potential energy.</li>
-</ul>
-<p>Decreasing the energy scale weakens the effect of the potential field and, all other conditions being equal, makes
-    the equilibrium distribution more uniform.</p>
-<p>The ratio of the characteristic potential energy to temperature is especially important for understanding system
-    behavior.</p>
-<p>Thus, changing the energy scale and changing the temperature can have similar effects on the equilibrium
-    distribution, although these operations have different physical meanings.</p>
-<h3>3.5. Redistributing Particles</h3>
-<p>The <b>“Redistribute”</b> button repositions particles according to the Boltzmann distribution.</p>
-<p>When this function is used, particle positions are generated based on the specified potential energy function and
-    temperature parameter.</p>
-<p>This allows you to obtain a spatial distribution corresponding to the selected theoretical relationship immediately,
-    without waiting for it to develop through particle motion.</p>
-<p>The feature is particularly useful for comparing different energy landscapes and temperature conditions.</p>
-
-<h2>4. Working with Barriers</h2>
-<p>The program allows you to place different types of barriers and obstacles in the particle field.</p>
-<p>They are intended for investigating particle reflection, restrictions on movement, geometric permeability, and
-    directional transport.</p>
-<h3>4.1. Selecting a Barrier Type</h3>
-<p>To configure an obstacle, find the <b>“Barrier”</b> group in the control panel.</p>
-<p>Here, you can select the required barrier type and adjust its parameters.</p>
-<p>The available options differ in geometry and in their rules of interaction with particles.</p>
-<h3>4.2. Changing the Barrier Position</h3>
-<p>You can change the barrier position in two ways.</p>
-<h4>Method 1. Numerical Input</h4>
-<p>Enter the desired coordinate in the corresponding numerical input field in the control panel.</p>
-<h4>Method 2. Dragging with the Mouse</h4>
+<section id="game">
+<h2>Guess the beginning</h2>
+<p>From the main menu, select <b>Simulation</b>, then <b>Guess the beginning</b>. All molecules start in one well. The field is hidden while they move. When the experiment stops, use their final positions to work out which well they started in.</p>
+<h3>Set up an experiment</h3>
+<figure>
+  <img src="../../images/guide/en/game-setup.png" alt="Setup panel and a graph with three numbered wells" loading="lazy">
+  <figcaption>Numbers above the dots mark the wells from left to right. The dark particle field is still covered.</figcaption>
+</figure>
 <ol>
-    <li>Move the mouse pointer over the red barrier line in the particle field.</li>
-    <li>Make sure the cursor changes to a horizontal double-headed arrow ↔.</li>
-    <li>Press the left mouse button.</li>
-    <li>Hold the button and drag the barrier to the desired position.</li>
-    <li>Release the mouse button to set the new position.</li>
+<li>Under <b>Potential</b>, choose two, three, or four symmetric wells. For your own graph, select <b>Custom potential</b> or click <b>Draw a potential</b>. Draw one line with two to six broad wells and clear peaks between them. Click <b>Apply drawing</b> and check the well numbers on the plot.</li>
+<li>Leave <b>Initial well</b> set to <b>Random well</b> for solo play. A host can choose a well in the list or click its area on the plot while the player looks away.</li>
+<li>Set <b>Initial temperature</b>, <b>Barrier height</b>, <b>Time behind the screen</b>, and <b>Molecules</b>. Higher barriers and shorter experiments help preserve clues about the starting well. A higher initial temperature or lower barriers make it easier to enter another well. The temperature can change as the molecules move. You can set the temperature from 0.01 to 10, the barrier height from 0.10 to 12, the duration from 0.10 to 120 seconds of model time, and the count from 10 to 100 molecules.</li>
+<li>Use <b>Playback speed</b> to control how long you wait at the computer. The selected duration within the model stays the same. You can also change playback speed while the field is hidden.</li>
 </ol>
-<p>Dragging allows you to change the geometry of the space accessible to particles while the model is running.</p>
-<div class="instruction-image">
-    <p><b>Figure 9. Moving the Barrier</b></p><img src="instruction/en/wall.png" alt="Moving the barrier"
-        style="max-width: 100%; height: auto;">
-</div>
-<h3>4.3. Solid Barrier</h3>
-<p>A <b>solid barrier</b> is an impermeable wall that completely divides the available space.</p>
-<p>Particles cannot pass freely through it and are reflected when they collide with it.</p>
-<p>This obstacle is suitable for investigating particle motion in confined regions, changes in distribution caused by a
-    moving wall, and mechanical interactions between a barrier and the particle system.</p>
-<h3>4.4. Porous Barrier</h3>
-<p>A <b>porous barrier</b> is a wall with three openings through which particles may pass.</p>
-<p>Whether a particle can pass depends on the geometric dimensions of the particle and the opening.</p>
-<p>If the particle fits through a pore, it can move to the other side of the barrier.</p>
-<p>If its size prevents it from passing through, it interacts with the obstacle.</p>
-<p>This mode lets you investigate how particle size affects the permeability of geometric barriers.</p>
-<h3>4.5. Scatterer Barrier</h3>
-<p>In <b>“Scatterers”</b> mode, arrays of geometric obstacles are used instead of a continuous wall.</p>
-<p>Depending on the selected configuration, the obstacles may be circular, elliptical, or triangular.</p>
-<p>Particles change their direction of motion when interacting with these objects.</p>
-<p>This allows you to observe complex trajectories and investigate how obstacle geometry affects particle transport.</p>
-<h4>Available Geometric Configurations</h4>
-<ul>
-    <li><b>Circles</b> — circular obstacles.</li>
-    <li><b>Ellipses</b> — elongated obstacles.</li>
-    <li><b>Triangles</b> — obstacles with straight edges and angular vertices.</li>
-</ul>
-<h4>Gradient Scatterer Systems</h4>
-<p>Additional special configurations are available:</p>
-<ul>
-    <li><b>“Gradient →”</b> — a system of five rows of circles with radii that change progressively from left to right.
-    </li>
-    <li><b>“Gradient ←”</b> — a system of five rows of circles with the opposite direction of radius variation.</li>
-</ul>
-<p>In these modes, obstacle geometry varies along the horizontal coordinate.</p>
-<p>This lets you investigate how spatial variations in obstacle geometry affect particle motion and distribution.</p>
-<div class="instruction-image">
-    <p><b>Figure 10. Examples of Scatterer Types</b></p><img src="instruction/en/circles.png" alt="Circular scatterers"
-        style="max-width: 100%; height: auto;"><img src="instruction/en/elips.png" alt="Elliptical scatterers"
-        style="max-width: 100%; height: auto;"><img src="instruction/en/elipsAngle.png"
-        alt="Angled elliptical scatterers" style="max-width: 100%; height: auto;"><img
-        src="instruction/en/complicated.png" alt="Complex scatterer configuration"
-        style="max-width: 100%; height: auto;">
-</div>
-<h3>4.6. Semipermeable Barrier</h3>
-<p>A <b>semipermeable barrier</b> uses a probabilistic mechanism to determine whether particles can pass through it.</p>
-<p>Each time a particle collides with the barrier, the program randomly determines whether it can cross.</p>
-<p>The transmission probability is specified by the user.</p>
-<p>Two parameters can be configured independently:</p>
-<ul>
-    <li><b>Left-to-right transmission probability</b> — the probability that a particle crosses from the left side of
-        the system to the right.</li>
-    <li><b>Right-to-left transmission probability</b> — the probability that a particle crosses from the right side to
-        the left.</li>
-</ul>
-<p>If the transmission probability is zero, passage in that direction is prohibited.</p>
-<p>If the probability is one, passage in that direction is always allowed.</p>
-<p>At intermediate values, the decision is made randomly at each collision.</p>
-<p>Different transmission probabilities in opposite directions allow you to simulate directional particle transport.</p>
-<p>For example, a higher left-to-right probability than right-to-left probability may cause particles to accumulate
-    preferentially on the right.</p>
-<h3>4.7. Work Performed by a Moving Barrier</h3>
-<p>When a barrier moves, interactions with particles may change their velocities.</p>
-<p>In the program, a moving barrier is treated as an infinitely massive wall.</p>
-<p>This means that collisions with particles do not change the barrier's motion, but the barrier's velocity can affect
-    the velocities of reflected particles.</p>
-<p>The <b>“Barrier Performs Work”</b> checkbox controls this effect.</p>
-<h4>Checkbox Enabled</h4>
-<p>The barrier's motion is taken into account during reflection.</p>
-<p>As a result, a particle may gain or lose kinetic energy depending on the direction of wall motion and the collision
-    conditions.</p>
-<p>For example, a wall moving toward a particle may increase its speed after reflection.</p>
-<h4>Checkbox Disabled</h4>
-<p>Reflection occurs as though the barrier were stationary.</p>
-<p>Thus, the wall's geometric position may change, but the additional velocity change caused by wall motion is not taken
-    into account.</p>
-<div class="instruction-note">
-    <p><b>Physical interpretation.</b> For an ideal elastic reflection from an infinitely massive wall moving
-        horizontally at velocity V, the particle's horizontal velocity after the collision is v<sub>x, after</sub> = 2V
-        − v<sub>x, before</sub>. For a stationary wall, V = 0, so the horizontal velocity component simply reverses
-        sign.</p>
-</div>
-
-<h2>5. Maxwell's Demon Mode</h2>
-<h3>5.1. Purpose of the Mode</h3>
-<p><b>“Maxwell's Demon”</b> mode is designed for experiments involving controlled particle transmission and reflection.
-</p>
-<p>It is based on the well-known thought experiment in statistical physics proposed by James Clerk Maxwell.</p>
-<p>In the classical thought experiment, a demon can observe individual molecules and selectively open or close a passage
-    between two compartments.</p>
-<p>In this way, the demon can sort molecules by a particular property, such as speed.</p>
-<p>In this program, users can control particle transmission manually or configure automatic sorting rules based on color
-    categories.</p>
-<p>The mode lets you investigate how selective control of particle movement affects their distribution between the two
-    parts of the system.</p>
-<h3>5.2. Activating the Mode</h3>
+<p>As in the laboratory, each side scrolls separately. Click a plot or table heading to collapse or expand that section.</p>
+<h3>From start to answer</h3>
 <ol>
-    <li>Find the <b>“Mode”</b> drop-down menu at the top of the left control panel.</li>
-    <li>Open the list of available modes.</li>
-    <li>Select <b>“Maxwell's Demon”</b>.</li>
+<li>Click <b>Start round</b>. The progress bar shows how much of the experiment has elapsed. The molecules and setup controls are hidden.</li>
+<li>Wait for the field to appear. Look at the molecules and the blue distribution bars. Click the button for the well you think they started in.</li>
+<li>After you answer, the program reveals the initial well and says how many molecules stayed there. The blue bars show the end of the experiment and the dashed yellow line shows the start. You can hide the line using <b>Initial distribution — dashed</b>.</li>
+<li>Click <b>Next round</b> to play again. You can change the settings in the left panel first.</li>
 </ol>
-<p>The program switches to a special mode for controlling particle interactions with the barrier.</p>
-<p>The barrier becomes a stationary line, and particles are displayed using one, two, or three color categories.</p>
-<p>These categories can be used to configure automatic transmission and reflection rules.</p>
-<div class="instruction-image">
-    <p><b>Figure 11. Maxwell's Demon Mode Interface</b></p><img src="instruction/en/daemon.png"
-        alt="Maxwell's demon interface" style="max-width: 100%; height: auto;">
-</div>
-<h3>5.3. Manual Particle Control</h3>
-<p>In Maxwell's Demon mode, users can decide individually whether particles should pass through the barrier.</p>
-<p>When a particle reaches the barrier and its subsequent motion is not determined by an automatic rule, the simulation
-    pauses.</p>
-<p>You must then choose one of two actions.</p>
-<h4>Action 1. Allow the Particle to Pass</h4>
-<p>To allow a particle to cross the barrier:</p>
-<ul>
-    <li>Click the <b>“Allow”</b> button in the interface.</li>
-    <li>Alternatively, press the <b>→</b> arrow key.</li>
-    <li>Or press the <b>Spacebar</b>.</li>
-</ul>
-<p>The particle will then be allowed to continue through the barrier.</p>
-<h4>Action 2. Reflect the Particle</h4>
-<p>To prevent the particle from crossing:</p>
-<ul>
-    <li>Click the <b>“Reflect”</b> button.</li>
-    <li>Alternatively, press the <b>←</b> arrow key.</li>
-    <li>Or press <b>Esc</b>.</li>
-</ul>
-<p>The particle is reflected and remains on its original side of the barrier.</p>
-<p>Using these actions, you can manually sort particles according to a chosen property.</p>
-<div class="instruction-image">
-    <p><b>Figure 12. Making a Decision in Maxwell's Demon Mode</b></p><img src="instruction/en/daemon.png"
-        alt="Maxwell's demon decision controls" style="max-width: 100%; height: auto;">
-</div>
-<h3>5.4. Automatic Rules</h3>
-<p>To reduce the need for manual actions, the program lets you create automatic particle transmission rules.</p>
-<p>Rules are configured separately for each color category.</p>
-<p>The following options are available for a selected color:</p>
-<h4>“Do Not Allow”</h4>
-<p>Particles in this color category are not automatically granted permission to cross the barrier.</p>
-<p>Their subsequent behavior is determined by the <b>“Otherwise”</b> setting.</p>
-<h4>“Allow →”</h4>
-<p>Particles of the selected color are automatically allowed to cross the barrier from left to right.</p>
-<p>When they attempt to cross in the opposite direction, the action specified under <b>“Otherwise”</b> is applied.</p>
-<h4>“Allow ←”</h4>
-<p>Particles of the selected color are automatically allowed to cross from right to left.</p>
-<p>When they attempt to cross from left to right, the action specified under <b>“Otherwise”</b> is applied.</p>
-<h4>“Always Allow”</h4>
-<p>Particles of the selected color category are automatically allowed to cross the barrier in both directions.</p>
-<p>This option is useful when a particular category should move freely between the two compartments.</p>
-<h3>5.5. Configuring the “Otherwise” Action</h3>
-<p>The <b>“Otherwise”</b> setting determines what happens when the selected automatic rule does not permit a particle to
-    cross.</p>
-<p>Two options are available.</p>
-<h4>“Ask”</h4>
-<p>The simulation pauses, and the user chooses whether to allow the particle to pass or reflect it.</p>
-<p>This option combines automatic control with manual decision-making.</p>
-<h4>“Reflect”</h4>
-<p>Particles that are not permitted to pass under the automatic rule are reflected without user intervention.</p>
-<p>This makes fully automatic particle sorting possible.</p>
-<div class="instruction-image">
-    <p><b>Figure 13. Configuring Automatic Rules</b></p><img src="instruction/en/demon1.png"
-        alt="Automatic rules for Maxwell's demon" style="max-width: 100%; height: auto;">
-</div>
-<h3>5.6. Example of Automatic Sorting</h3>
-<p>Consider an experiment intended to make particles of different colors accumulate on opposite sides of the barrier.
-</p>
-<p>Suppose the system uses two color categories.</p>
-<p>For the first category, select <b>“Allow →”</b>; for the second, select <b>“Allow ←”</b>.</p>
-<p>Then select <b>“Otherwise: Reflect”</b> for both categories.</p>
-<p>As a result:</p>
-<ul>
-    <li>Particles of the first category can cross from left to right but cannot return.</li>
-    <li>Particles of the second category can cross from right to left but cannot return to the right side.</li>
-</ul>
-<p>As the simulation progresses, particles of the first category may accumulate on the right, while particles of the
-    second category accumulate on the left.</p>
-<p>The process runs automatically and does not require a decision at every collision.</p>
-<p>You can assess the results by observing the spatial distribution and changes in the statistical indicators.</p>
-<div class="instruction-image">
-    <p><b>Figure 14. Automatic Particle Sorting</b></p><img src="instruction/en/demon1.png"
-        alt="Particle sorting configuration" style="max-width: 100%; height: auto;"><img src="instruction/en/demon2.png"
-        alt="Particle sorting results" style="max-width: 100%; height: auto;">
-</div>
+<figure>
+  <img src="../../images/guide/en/game-hidden.png" alt="Progress bar and a covered particle field" loading="lazy">
+  <figcaption>The experiment is running. The bar above the graph shows the time elapsed.</figcaption>
+</figure>
+<figure>
+  <img src="../../images/guide/en/game-guess.png" alt="Visible molecules and buttons for choosing a well" loading="lazy">
+  <figcaption>Time to choose. The field and the bars show the final positions of the molecules.</figcaption>
+</figure>
+<figure>
+  <img src="../../images/guide/en/game-result.png" alt="The starting well is named below the field and a dashed yellow line appears on the histogram" loading="lazy">
+  <figcaption>The starting well is named below the field. The dashed yellow line shows the initial distribution.</figcaption>
+</figure>
+<figure class="recording">
+  <video controls playsinline width="1536" height="960" preload="metadata" poster="../../images/guide/en/game-hidden.png" aria-label="Recording of a round from the covered field to the result">
+    <source src="../../images/guide/en/game-round.webm" type="video/webm">
+  </video>
+  <figcaption>The timer runs first. During the guess, the potential plot is collapsed so the field and histogram fit in the same view. After the answer, the dashed yellow line shows the initial distribution.</figcaption>
+</figure>
+<h3>Score and experiment results</h3>
+<p><b>Correct</b> counts correct answers out of all completed rounds. <b>Streak</b> counts consecutive correct answers. <b>Chance</b> shows the chance of a correct random guess. Before the first answer, it uses the current number of wells. After that it takes the average across all completed rounds. With three wells, a random guess has about a 33 percent chance.</p>
+<p>Open <b>Experiment results</b> in the right panel. The table shows the initial temperature, experiment duration, number of wells, number of the well you picked, and whether you were correct. The table keeps the last 200 answers, while the score includes every completed round. <b>Reset score</b> clears both the table and the score and returns to setup.</p>
+<figure>
+  <img src="../../images/guide/en/game-history.png" alt="Table with experiment conditions, chosen well number, and result" loading="lazy">
+  <figcaption>The Experiment results table after one round.</figcaption>
+</figure>
+</section>
 
-<h2>6. Recommendations for Conducting Experiments</h2>
-<p>For clear, interpretable results, follow several basic guidelines.</p>
-<h3>6.1. Change Parameters One at a Time</h3>
-<p>When investigating the effect of a particular parameter, try to keep all other settings unchanged.</p>
-<p>For example, if you are studying how temperature affects particle distribution, avoid changing the shape of the
-    potential energy function and the energy scale at the same time.</p>
-<p>This will help you identify the cause of the observed changes more accurately.</p>
-<h3>6.2. Account for Statistical Fluctuations</h3>
-<p>Individual particle motion and particle distributions may exhibit noticeable fluctuations.</p>
-<p>These fluctuations are particularly pronounced in systems containing relatively few particles.</p>
-<p>Therefore, a single instantaneous state does not always represent the system's typical behavior.</p>
-<p>For a more reliable assessment, observe the distribution over time or repeat the experiment.</p>
-<h3>6.3. Compare Experiment with Theory</h3>
-<p>The lower graph allows you to compare simulation results with the theoretical Boltzmann distribution.</p>
-<p>When analyzing the results, consider whether the system is in equilibrium and whether additional restrictions prevent
-    it from reaching the corresponding distribution.</p>
-<h3>6.4. Use Pause for Analysis</h3>
-<p>To examine a particular moment in detail, use the <b>“Pause / Start”</b> button.</p>
-<p>This is especially useful when observing particle interactions with barriers and comparing statistical indicators.
-</p>
-<h3>6.5. Record Your Results</h3>
-<p>When conducting a series of experiments, it is useful to record the main system parameters:</p>
-<ul>
-    <li>Number of particles.</li>
-    <li>Particle radius.</li>
-    <li>Temperature.</li>
-    <li>Potential energy scale.</li>
-    <li>Barrier type and position.</li>
-    <li>Particle transmission rules, if applicable.</li>
-</ul>
-<p>You can also save screenshots of the particle field, histogram, and statistics bar.</p>
-<p>This makes it easier to compare results and present your experiments as small research projects.</p>
-
-<h2>7. Troubleshooting</h2>
-<h3>7.1. The Simulation Does Not Start</h3>
-<p><b>Possible cause:</b> No potential energy has been defined.</p>
-<p><b>Solution:</b></p>
-<p>Select a preset graph and click <b>“Apply Preset”</b>, or create your own function and click <b>“Done / Apply”</b>.
-</p>
-<p>The simulation should start automatically once the potential energy has been applied.</p>
-<h3>7.2. Particles Have Stopped Moving</h3>
-<p><b>Possible cause:</b> The simulation is paused.</p>
-<p><b>Solution:</b></p>
-<p>Check the <b>“Pause / Start”</b> button and resume the simulation if necessary.</p>
-<p>If Maxwell's Demon mode is active, make sure the program is not waiting for a decision to allow or reflect a
-    particle.</p>
-<h3>7.3. Keyboard Controls Do Not Work</h3>
-<p><b>Possible cause:</b> Keyboard focus is in a numerical input field or another interface element.</p>
-<p><b>Solution:</b></p>
+<section id="experiments">
+<h2>Experiments to try</h2>
+<h3>How temperature changes the distribution in two wells</h3>
 <ol>
-    <li>Click an empty area of the particle field.</li>
-    <li>Press the desired key again.</li>
-    <li>If the problem persists, use the corresponding on-screen buttons.</li>
+<li>Open the <b>Gas laboratory</b>. Under <b>Partition</b>, set the type to <b>None</b>. Under <b>Ready-made graphs</b>, choose <b>Double well</b> and click <b>Apply selected graph</b>, then <b>Pause</b>.</li>
+<li>Set the particle radius to 3 pixels, the number of particles to 400, the energy scale to 1.50, and the temperature to 0.10. Click <b>Redistribute</b>. Compare the two minima in the upper plot with the peaks in the histogram below.</li>
+<li>Change only the temperature to 1.00 and click <b>Redistribute</b> again. Compare the dip between the peaks in both the histogram and the pink theory curve with the first run. At 1.00, more molecules occupy the region between the wells, so the two peaks are less distinct.</li>
 </ol>
-<p>When a numerical input field is active, arrow keys may be interpreted as commands to change that field's value.</p>
-<h3>7.4. The Experimental Distribution Does Not Match the Theoretical Curve</h3>
-<p>Such a discrepancy does not necessarily indicate an error.</p>
-<p>Possible causes include:</p>
+<figure>
+  <img src="../../images/guide/en/double-well-low.png" alt="At temperature 0.10, two clusters of molecules line up with the distribution peaks" loading="lazy">
+  <figcaption>Temperature 0.10. Most molecules are near the bottoms of the two wells.</figcaption>
+</figure>
+<figure>
+  <img src="../../images/guide/en/double-well-high.png" alt="At temperature 1.00, molecules fill the region between the wells and the two peaks are less distinct" loading="lazy">
+  <figcaption>Temperature 1.00. The dip between the peaks is shallower.</figcaption>
+</figure>
+<h3>Does the gas heat up when the wall moves?</h3>
+<ol>
+<li>In the <b>Gas laboratory</b>, apply the <b>Flat</b> graph and click <b>Pause</b>. Set the number of particles to 100, their radius to 4 pixels, the temperature to 0.60, and playback speed to 1×.</li>
+<li>Choose the <b>Solid</b> partition, set <b>Position</b> to 0.600, and clear <b>The partition does work</b>. Wait for the wall to stop, click <b>Redistribute</b>, and record the <b>Effective temperature</b> shown under <b>System state</b>.</li>
+<li>Click <b>Start</b>. Enter 0.300 in <b>Position</b> and press Enter. Wait for the wall to stop, click <b>Pause</b>, and record the effective temperature again.</li>
+<li>While paused, return the wall to 0.600. Check <b>The partition does work</b>, wait for the wall to stop, and click <b>Redistribute</b>. Record the temperature before and after the same move to 0.300.</li>
+<li>Compare the temperature increase in the two runs. The gas in this experiment usually heats up more when the wall does work.</li>
+</ol>
+<h3>How quickly clues to the starting well disappear</h3>
+<ol>
+<li>Open <b>Guess the beginning</b>. Choose <b>Three symmetric wells</b> and <b>Random well</b>. Set the initial temperature to 0.60, the barrier height to 0.10, and the molecule count to 60.</li>
+<li>Set <b>Time behind the screen</b> to 0.50 s and play three rounds. After each answer, record how many molecules stayed in the starting well and whether you guessed correctly. Click <b>Next round</b> to play again.</li>
+<li>Change only the time behind the screen to 8.00 s and play three more rounds. Compare the number of correct guesses and the average number of molecules that stayed in the starting well. With more time to spread out, the molecules usually leave fewer clues about where they started.</li>
+</ol>
+<p>Change one setting at a time and record it alongside the result. Starting positions and speeds are random, so compare several runs.</p>
+</section>
+
+<section id="help">
+<h2>Troubleshooting</h2>
 <ul>
-    <li>The system has not yet reached equilibrium.</li>
-    <li>There are too few particles to produce a smooth histogram.</li>
-    <li>A barrier restricts the free movement of particles.</li>
-    <li>Special transmission or reflection rules are active.</li>
-    <li>Temporary statistical fluctuations are present.</li>
+<li><b>Nothing is moving.</b> Click <b>Start</b> if the laboratory is paused. If you cleared the graph, apply a drawing or a ready-made graph. In demon mode, check whether a molecule is waiting for a decision. With a flat graph and very low temperature, the molecules may barely move.</li>
+<li><b>A key does nothing.</b> Use the buttons below the field. If a number field or list is selected, it may use the key itself. Click a blank area and try again.</li>
+<li><b>A setting or plot is missing.</b> Scroll the relevant side, drag the divider, or open the collapsed section. Controls for pores, obstacles, and probabilities appear when you select the matching partition type.</li>
+<li><b>Motion looks jerky.</b> Reduce the number of molecules, return playback to 1×, or choose a simpler partition.</li>
+<li><b>The drawing is rejected.</b> Draw a line across a noticeable part of the plot. For the game, draw two to six broad wells with clear rises between them.</li>
+<li><b>The molecules will not fit in a well.</b> Reduce their number or draw a wider well. If needed, raise the initial temperature slightly.</li>
+<li><b>A temperature limit message appeared.</b> Close the message. The laboratory redistributes the molecules and stays paused. The game returns to setup. For the next round, lower the initial temperature or barrier height. In the laboratory, try a lower energy scale or compress the gas less.</li>
 </ul>
-<p>To investigate, observe the system for longer, increase the number of particles, or redistribute the particles
-    according to the Boltzmann distribution.</p>
-
-<h2>8. Returning to the Main Menu</h2>
-<p>To leave the simulation workspace, click <b>“Main Menu”</b>.</p>
-<p>The current simulation will close, and its settings will be reset.</p>
-<div class="instruction-note">
-    <p><b>Warning!</b> Before returning to the main menu, make sure you no longer need the current simulation parameters
-        or results. The system state is not saved when you exit, so you will need to configure the simulation again for
-        a new experiment.</p>
-</div>
-
-<h2>9. Conclusion</h2>
-<p>The interactive particle motion simulation provides a visual way to explore a wide range of phenomena in statistical
-    physics.</p>
-<p>Creating custom potential energy landscapes, controlling temperature and system geometry, using different types of
-    barriers, and conducting experiments with Maxwell's demon allow you to study physical principles not only
-    theoretically but also through direct observation of a model.</p>
-<p>One of the program's most valuable features is the ability to analyze both the motion of individual particles and the
-    statistical characteristics of the entire system.</p>
-<p>Comparing experimental distributions with theoretical relationships helps explain how the behavior of many particles
-    gives rise to macroscopic physical laws.</p>
-<p>The program can be used for independent study of statistical physics, educational experiments, demonstrations, and
-    small research projects.</p>
+</section>
+</main>
+</body>
+</html>

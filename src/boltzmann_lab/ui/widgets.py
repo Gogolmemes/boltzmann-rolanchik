@@ -227,6 +227,10 @@ class ParticleFieldView(ParticleView):
         self._source_pixmap = pixmap
         self._fit_pixmap()
 
+    def clear(self):
+        self._source_pixmap = None
+        super().clear()
+
     def _fit_pixmap(self):
         if self._source_pixmap is not None and not self._source_pixmap.isNull():
             super().setPixmap(self._source_pixmap.scaledToWidth(

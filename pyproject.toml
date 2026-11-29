@@ -35,5 +35,11 @@ boltzmann_lab = [
     "resources/locales/*.json",
     "resources/documents/ru/*.html",
     "resources/documents/en/*.html",
+    "resources/documents/guide.css",
+    "resources/images/authors/*",
+    "resources/images/guide/ru/*.png",
+    "resources/images/guide/ru/*.webm",
+    "resources/images/guide/en/*.png",
+    "resources/images/guide/en/*.webm",
     "resources/styles/*.qss",
 ]

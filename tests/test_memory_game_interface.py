@@ -6,6 +6,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QWidget
+from boltzmann_lab.core.config import FIELD_HEIGHT, FIELD_WIDTH
 from boltzmann_lab.ui.memory_game import MemoryGameWindow
 from boltzmann_lab.ui.windows import AppWindow, MainWindow
 from boltzmann_lab.ui.theme import apply_presentation_theme
@@ -20,6 +21,7 @@ class MemoryGameInterfaceTests(unittest.TestCase):
     def setUp(self):
         self.window = MemoryGameWindow()
         self.window.timer.stop()
+        self.window.speed_spin.setValue(1)
         self.window.count_spin.setValue(20)
         self.window.delay_spin.setValue(0.1)
 
@@ -71,6 +73,50 @@ class MemoryGameInterfaceTests(unittest.TestCase):
         self.assertEqual(w.history_table.rowCount(), 1)
         w.submit_answer(actual)
         self.assertEqual(w.game.played, 1)
+
+    def test_vessel_and_plot_data_align_after_resize_without_revealing_hidden_round(self):
+        w = self.window
+        w.show()
+        w.start_round()
+        self.finish()
+        for phase in ("guess", "result"):
+            if phase == "result":
+                w.submit_answer(w.game.origin)
+                w.set_language("en")
+            for size in ((1600, 1000), (800, 600), (2000, 600), (1280, 800)):
+                w.resize(*size)
+                for _ in range(3):
+                    self.app.processEvents()
+                view = w.particle_view
+                pm = view.pixmap()
+                with self.subTest(phase=phase, size=size):
+                    self.assertEqual(pm.width(), view.contentsRect().width())
+                    self.assertEqual(view.height(), view.heightForWidth(view.width()))
+                    self.assertAlmostEqual(pm.height(), pm.width() * FIELD_HEIGHT / FIELD_WIDTH, delta=1)
+                    self.assertEqual(w.plots_scroll.horizontalScrollBar().maximum(), 0)
+                    for plot in (w.potential_plot, w.distribution_plot):
+                        self.assertEqual(plot.width(), view.width())
+                        data = plot.getViewBox().sceneBoundingRect()
+                        self.assertAlmostEqual(data.width(), pm.width(), delta=1)
+                        self.assertAlmostEqual(data.left(), view.contentsRect().left(), delta=1)
+                        self.assertFalse(plot.getAxis("left").isVisible())
+                    self.assertFalse(w.potential_plot.getAxis("bottom").isVisible())
+                    self.assertTrue(w.distribution_plot.getAxis("bottom").isVisible())
+        # A cached picture from the previous round must stay hidden on resize.
+        for phase in ("evolving", "setup"):
+            if phase == "evolving":
+                w.start_round()
+            else:
+                w.game.clear_round()
+                w.update_view()
+            for size in ((800, 600), (1280, 800)):
+                w.resize(*size)
+                for _ in range(3):
+                    self.app.processEvents()
+                with self.subTest(phase=phase, size=size):
+                    pm = w.particle_view.pixmap()
+                    self.assertTrue(pm is None or pm.isNull())
+                    self.assertEqual(w.particle_view.text(), w.tr("concealed" if phase == "evolving" else "preview"))
 
     def test_duration_uses_model_time_at_different_playback_speeds(self):
         for speed in (0.25, 1, 8):

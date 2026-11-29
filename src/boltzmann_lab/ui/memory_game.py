@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pygame
 import pyqtgraph as pg
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout,
@@ -18,7 +18,7 @@ from boltzmann_lab.core.limits import (
 from boltzmann_lab.core.memory_game import MemoryGame, preset_potential
 from boltzmann_lab.core.simulation import TemperatureLimitExceeded
 from boltzmann_lab.ui.renderer import ParticleRendererMixin
-from boltzmann_lab.ui.widgets import ParticleView, PotentialPlot, PresentationPlot, PlotLayout, fit_window_to_screen
+from boltzmann_lab.ui.widgets import ParticleFieldView, PotentialPlot, PresentationPlot, PlotLayout, fit_window_to_screen
 from boltzmann_lab.utils.resources import load_translation
 
 
@@ -53,7 +53,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         header.setChecked(True)
         header.setArrowType(Qt.ArrowType.DownArrow)
         header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        header.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        header.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         header.setStyleSheet("font-size: 22pt; font-weight: 800;")
         return header
 
@@ -111,19 +111,19 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.temperature_spin.setRange(*GAME_TEMPERATURE_RANGE)
         self.temperature_spin.setDecimals(2)
         self.temperature_spin.setSingleStep(0.1)
-        self.temperature_spin.setValue(0.3)
+        self.temperature_spin.setValue(0.6)
         form.addRow(self.temperature_label, self.temperature_spin)
         self.height_label = QLabel()
         self.height_spin = QDoubleSpinBox()
         self.height_spin.setRange(*GAME_HEIGHT_RANGE)
         self.height_spin.setSingleStep(0.25)
-        self.height_spin.setValue(1)
+        self.height_spin.setValue(0.1)
         form.addRow(self.height_label, self.height_spin)
         self.delay_label = QLabel()
         self.delay_spin = QDoubleSpinBox()
         self.delay_spin.setRange(*GAME_DURATION_RANGE)
         self.delay_spin.setSingleStep(1)
-        self.delay_spin.setValue(5)
+        self.delay_spin.setValue(8)
         form.addRow(self.delay_label, self.delay_spin)
         self.count_label = QLabel()
         self.count_spin = QSpinBox()
@@ -138,7 +138,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.speed_label = QLabel()
         self.speed_spin = QDoubleSpinBox()
         self.speed_spin.setRange(*PLAYBACK_RANGE)
-        self.speed_spin.setValue(1)
+        self.speed_spin.setValue(4)
         self.speed_spin.setSingleStep(0.25)
         self.speed_spin.setSuffix(" ×")
         speed_row.addRow(self.speed_label, self.speed_spin)
@@ -157,6 +157,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         right_layout.setSpacing(8)
         self.stage_label = QLabel()
         self.stage_label.setWordWrap(True)
+        self.stage_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.stage_label.setStyleSheet("font-size: 22pt; font-weight: 800; background: #dbeafe; padding: 12px; border-radius: 8px;")
         right_layout.addWidget(self.stage_label)
         right_layout.addWidget(self.start_button)
@@ -167,17 +168,20 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         right_layout.addWidget(self.potential_title)
         self.potential_plot = PotentialPlot()
         self.potential_plot.setMinimumSize(160, 180)
+        self.potential_plot.hideAxis("left")
+        self.potential_plot.hideAxis("bottom")
+        potential_grid = pg.GridItem(pen=pg.mkPen("#64748b"), textPen=None)
+        potential_grid.setZValue(-10)
+        self.potential_plot.addItem(potential_grid, ignoreBounds=True)
         right_layout.addWidget(self.potential_plot, 2)
         self.well_markers = pg.ScatterPlotItem(size=13, brush=pg.mkBrush("#fbbf24"), pen=pg.mkPen("#ffffff", width=2))
         self.potential_plot.addItem(self.well_markers)
-        self.particle_view = ParticleView()
-        self.particle_view.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.particle_view = ParticleFieldView()
         self.particle_view.setWordWrap(True)
-        self.particle_view.setMinimumSize(160, 180)
-        self.particle_view.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.particle_view.setStyleSheet("background: #0b1220; color: #ffffff; padding: 16px; font-size: 22pt; font-weight: 800;")
-        right_layout.addWidget(self.particle_view, 3)
+        self.particle_view.setStyleSheet("background: #0b1220; color: #ffffff; border: 1px solid #334155; font-size: 22pt; font-weight: 800;")
+        right_layout.addWidget(self.particle_view, 0, Qt.AlignmentFlag.AlignTop)
         self.answer_panel = QWidget()
+        self.answer_panel.installEventFilter(self)
         self.answer_layout = QGridLayout(self.answer_panel)
         self.answer_buttons = []
         right_layout.addWidget(self.answer_panel)
@@ -187,7 +191,15 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.reveal_initial = QCheckBox()
         self.reveal_initial.setChecked(True)
         self.reveal_initial.toggled.connect(self.update_distribution)
-        right_layout.addWidget(self.reveal_initial)
+        self.reveal_initial_panel = QWidget()
+        initial_layout = QHBoxLayout(self.reveal_initial_panel)
+        initial_layout.setContentsMargins(0, 0, 0, 0)
+        initial_layout.addWidget(self.reveal_initial)
+        self.reveal_initial_label = QLabel()
+        self.reveal_initial_label.setWordWrap(True)
+        self.reveal_initial_label.setBuddy(self.reveal_initial)
+        initial_layout.addWidget(self.reveal_initial_label, 1)
+        right_layout.addWidget(self.reveal_initial_panel)
         self.distribution_title = self._header()
         right_layout.addWidget(self.distribution_title)
         self.distribution_plot = PresentationPlot()
@@ -197,6 +209,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.distribution_plot.showGrid(x=True, y=True, alpha=0.2)
         self.distribution_plot.setXRange(0, 1, padding=0)
         self.distribution_plot.getAxis("left").setStyle(showValues=False)
+        self.distribution_plot.hideAxis("left")
         self.histogram = pg.BarGraphItem(x=[], height=[], width=0.04, brush=pg.mkBrush(56, 189, 248, 180), pen=pg.mkPen("#38bdf8"))
         self.distribution_plot.addItem(self.histogram)
         self.initial_curve = self.distribution_plot.plot([], [], pen=pg.mkPen("#fbbf24", width=4, style=Qt.PenStyle.DashLine))
@@ -270,12 +283,14 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
                             (self.count_label, "count"), (self.speed_label, "speed"),
                             (self.reset_score_button, "reset_score"), (self.potential_title, "potential"),
                             (self.distribution_title, "distribution"), (self.history_title, "history"),
-                            (self.reveal_initial, "initial_overlay")):
+                            (self.reveal_initial_label, "initial_overlay")):
             if isinstance(widget, QGroupBox):
                 widget.setTitle(self.tr(key))
             else:
                 widget.setText(self.tr(key))
         self.temperature_spin.setToolTip(self.tr("temperature_hint"))
+        self.reveal_initial.setAccessibleName(self.tr("initial_overlay"))
+        self.reveal_initial.setToolTip(self.tr("initial_overlay"))
         self.preset_combo.blockSignals(True)
         for i, key in enumerate(("two_wells", "three_wells", "four_wells", "custom")):
             self.preset_combo.setItemText(i, self.tr(key))
@@ -304,8 +319,25 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         for i in range(len(self.game.wells)):
             button = QPushButton(self.well_name(i))
             button.clicked.connect(lambda _=False, index=i: self.submit_answer(index))
-            self.answer_layout.addWidget(button, i // 2, i % 2)
             self.answer_buttons.append(button)
+        self._layout_answer_buttons()
+
+    def _layout_answer_buttons(self):
+        if not self.answer_buttons:
+            return
+        margins = self.answer_layout.contentsMargins()
+        available = self.plots_scroll.viewport().width() - margins.left() - margins.right()
+        minimum = max(button.minimumSizeHint().width() for button in self.answer_buttons)
+        columns = 2 if available >= 2 * minimum + self.answer_layout.horizontalSpacing() else 1
+        for button in self.answer_buttons:
+            self.answer_layout.removeWidget(button)
+        for i, button in enumerate(self.answer_buttons):
+            self.answer_layout.addWidget(button, i // columns, i % columns)
+
+    def eventFilter(self, watched, event):
+        if watched is self.answer_panel and event.type() == QEvent.Type.Resize:
+            self._layout_answer_buttons()
+        return super().eventFilter(watched, event)
 
     def preset_changed(self, index):
         if self.game.phase in ("evolving", "guess"):
@@ -475,6 +507,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
             button.setEnabled(phase == "guess")
         self.result_label.setVisible(phase == "result")
         self.reveal_initial.setVisible(phase == "result")
+        self.reveal_initial_panel.setVisible(phase == "result")
         self._toggle(self.distribution_title, self.distribution_plot,
                      self.distribution_title.isChecked() and phase in ("guess", "result"))
         self.distribution_title.setVisible(phase in ("guess", "result"))

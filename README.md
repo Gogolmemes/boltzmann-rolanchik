@@ -2,6 +2,13 @@
 
 Интерактивная симуляция распределения Больцмана.
 
+## Инструкция / User guide
+
+- [Русская версия](src/boltzmann_lab/resources/documents/ru/instructions.html)
+- [English version](src/boltzmann_lab/resources/documents/en/instructions.html)
+
+В программе инструкция открывается из главного меню. / Open **Instructions** from the main menu.
+
 ## Возможности
 
 - Моделирование движения и столкновений частиц.
@@ -22,6 +29,12 @@
 
 ```bash
 pip install -e .
+```
+
+Запуск / Launch
+
+```bash
+boltzmann-lab
 ```
 
 ## Сборка одного EXE-файла в Windows

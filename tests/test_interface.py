@@ -7,9 +7,10 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 from PyQt6.QtCore import QPointF, Qt, pyqtSignal
 from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget, QStyle, QStyleOptionComboBox
 
-from boltzmann_lab.core.config import DT, FIELD_HEIGHT, FIELD_WIDTH, FPS
+from boltzmann_lab.core.config import DT, FIELD_HEIGHT, FIELD_WIDTH, FPS, WORLD_W
 from boltzmann_lab.ui.windows import AppWindow, MainWindow
 from boltzmann_lab.ui.theme import apply_presentation_theme, relative_luminance
 
@@ -272,18 +273,58 @@ class InterfaceTests(unittest.TestCase):
         self.assertFalse(w.potential_plot.isHidden())
         self.assertTrue(w.free_energy_plot.isHidden())
 
+    def test_statistics_collapse_hides_readings_and_restores_current_values(self):
+        w = self.window
+        w.resize(800, 600)
+        w.show()
+        QTest.qWait(20)
+        # Wrapped text may schedule a second layout pass after visibility changes.
+        initial_height = w.statistics_group.height()
+        running = w.running
+        potential = w.sim.potential.copy()
+        QTest.mouseClick(w.statistics_header, Qt.MouseButton.LeftButton)
+        QTest.qWait(20)
+        self.assertFalse(w.statistics_header.isChecked())
+        self.assertTrue(w.statistics_header.isVisible())
+        self.assertFalse(w.stats_label.isVisible())
+        self.assertFalse(w.histogram_warning_label.isVisible())
+        self.assertLess(w.statistics_group.height(), initial_height)
+        self.assertEqual(w.running, running)
+        self.assertTrue((w.sim.potential == potential).all())
+
+        # Parameter changes, frame updates and translation must not reopen the panel.
+        w.particles_spin.setValue(10)
+        for language in ("en", "ru"):
+            w.set_language(language)
+            w.animation_frame()
+            self.assertFalse(w.statistics_header.isChecked())
+            self.assertFalse(w.stats_label.isVisible())
+            self.assertFalse(w.histogram_warning_label.isVisible())
+            self.assertEqual(w.statistics_header.text(), w.tr("statistics_group"))
+            self.assertEqual(w.statistics_header.toolTip(), w.tr("expand_statistics"))
+
+        # Keyboard users can reopen it; the first displayed reading is up to date.
+        w.sim.positions[:, 0] = 0.75 * WORLD_W
+        w.statistics_header.setFocus()
+        QTest.keyClick(w.statistics_header, Qt.Key.Key_Space)
+        QTest.qWait(20)
+        self.assertTrue(w.stats_label.isVisible())
+        self.assertTrue(w.histogram_warning_label.isVisible())
+        self.assertIn("0.75", w.stats_label.text())
+        self.assertEqual(w.statistics_header.toolTip(), w.tr("collapse_statistics"))
+
     def test_statistics_stay_visible_when_settings_scroll(self):
         w = self.window
         w.resize(800, 600)
         w.show()
-        self.app.processEvents()
+        QTest.qWait(20)
         for language in ("en", "ru"):
             w.set_language(language)
-            self.app.processEvents()
+            QTest.qWait(20)
             position = w.statistics_group.mapTo(w, w.statistics_group.rect().topLeft())
             w.controls_scroll.verticalScrollBar().setValue(
                 w.controls_scroll.verticalScrollBar().maximum())
-            self.app.processEvents()
+            QTest.qWait(20)
             self.assertEqual(w.statistics_group.mapTo(w, w.statistics_group.rect().topLeft()),
                              position)
             self.assertTrue(w.statistics_group.isVisible())

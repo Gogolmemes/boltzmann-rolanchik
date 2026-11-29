@@ -4,6 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <title>Authors — BoltzmannLab</title>
+    <style>
+        .author-list, .author-card {
+            table-layout: fixed;
+        }
+        .author-card {
+            max-width: 480px;
+            margin-inline: auto;
+        }
+        .author-photo {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        @media (max-width: 800px) {
+            .author-list > tbody > tr > td {
+                display: block;
+                width: auto;
+            }
+        }
+    </style>
 </head>
 
 <body bgcolor="#eaf2fa" text="#172b45">
@@ -31,15 +51,15 @@
                         </tr>
                         <tr>
                             <td>
-                                <table width="100%" cellpadding="18" cellspacing="12">
+                                <table class="author-list" width="100%" cellpadding="18" cellspacing="12">
                                     <tr>
                                         <td width="50%" align="center" valign="top" bgcolor="#ffffff" border="1"
                                             bordercolor="#c6d9e9">
-                                            <table width="100%" cellpadding="8" cellspacing="0" border="1"
+                                            <table class="author-card" width="100%" cellpadding="8" cellspacing="0" border="1"
                                                 bordercolor="#c6d9e9">
                                                 <tr>
                                                     <td align="center" bgcolor="#e0f2fe">
-                                                        <!-- Replace the placeholder with <img src="authors/author1.jpg" width="126" height="126" alt="Author 1 photo"> -->
+                                                        <!-- Replace the placeholder with <img class="author-photo" src="authors/author1.jpg" alt="Author 1 photo"> -->
                                                         <font color="#1676a8" size="5"><b>PHOTO PLACEHOLDER 1</b></font>
                                                     </td>
                                                 </tr>
@@ -48,7 +68,7 @@
                                                         <font color="#1676a8" size="2"><b>DEVELOPER · PROJECT AUTHOR</b>
                                                         </font>
                                                         <h2>
-                                                            <font color="#10243c">Full name</font>
+                                                            <font color="#10243c">Rolan Ilyasov</font>
                                                         </h2>
                                                         <font color="#526981">
                                                             Software development, simulation, and implementation of
@@ -60,12 +80,12 @@
                                         </td>
                                         <td width="50%" align="center" valign="top" bgcolor="#ffffff" border="1"
                                             bordercolor="#c6d9e9">
-                                            <table width="100%" cellpadding="8" cellspacing="0" border="1"
+                                            <table class="author-card" width="100%" cellpadding="8" cellspacing="0" border="1"
                                                 bordercolor="#c6d9e9">
                                                 <tr>
                                                     <td align="center" bgcolor="#e0f2fe">
-                                                        <!-- Replace the placeholder with <img src="authors/author2.jpg" width="126" height="126" alt="Author 2 photo"> -->
-                                                        <font color="#1676a8" size="5"><b>PHOTO PLACEHOLDER 2</b></font>
+                                                        <img class="author-photo" src="authors/2.jpg" alt="Author 2 photo">
+                                                        <!-- <font color="#1676a8" size="5"><b>PHOTO PLACEHOLDER 2</b></font> -->
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -73,7 +93,7 @@
                                                         <font color="#1676a8" size="2"><b>DEVELOPER · PROJECT AUTHOR</b>
                                                         </font>
                                                         <h2>
-                                                            <font color="#10243c">Full name</font>
+                                                            <font color="#10243c">Evgeniya Novikova</font>
                                                         </h2>
                                                         <font color="#526981">
                                                             Interface design, research, and testing.
@@ -96,20 +116,35 @@
                                 <table width="68%" cellpadding="18" cellspacing="0" bgcolor="#ffffff" border="1"
                                     bordercolor="#a9c9df">
                                     <tr>
-                                        <td align="center" bgcolor="#e0f2fe">
-                                            <!-- Replace the placeholder with <img src="authors/supervisor.jpg" width="114" height="114" alt="Supervisor photo"> -->
-                                            <font color="#1676a8" size="5"><b>PHOTO PLACEHOLDER</b></font>
-                                        </td>
-                                    </tr>
-                                    <tr>
                                         <td align="center">
-                                            <font color="#1676a8" size="2"><b>ACADEMIC SUPERVISOR</b></font>
+                                            <font color="#1676a8" size="2"><b>SCIENTIFIC CONSULTANT</b></font>
                                             <h2>
-                                                <font color="#10243c">Full name</font>
+                                                <font color="#10243c">Olga Alexandrovna Chichigina</font>
                                             </h2>
                                             <font color="#526981">
                                                 Scientific advice and methodological guidance for the project.
                                             </font>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td height="32"></td>
+                        </tr>
+                        <tr>
+                            <td align="center">
+                                <table width="68%" cellpadding="18" cellspacing="0" bgcolor="#ffffff" border="1"
+                                    bordercolor="#c6d9e9">
+                                    <tr>
+                                        <td align="left">
+                                            <h3>
+                                                <font color="#10243c">Acknowledgements</font>
+                                            </h3>
+                                            <!-- Add each new name as a separate list item. -->
+                                            <ul>
+                                                <li>Vladimir Bakhlykov</li>
+                                            </ul>
                                         </td>
                                     </tr>
                                 </table>

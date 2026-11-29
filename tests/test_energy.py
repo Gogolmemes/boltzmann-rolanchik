@@ -1,8 +1,9 @@
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
-from boltzmann_lab.core.config import DT, POTENTIAL_POINTS
+from boltzmann_lab.core.config import BARRIER_RESPONSE, DT, POTENTIAL_POINTS, WORLD_W
 from boltzmann_lab.core.simulation import BoltzmannSimulation
 
 
@@ -66,6 +67,102 @@ class EnergyTests(unittest.TestCase):
         sim.barrier_does_work = False
         sim.step(DT)
         self.assertAlmostEqual(sim.mechanical_energy(), 0.5)
+
+    def test_moving_wall_keeps_the_flight_after_contact(self):
+        for side in (-1, 1):
+            with self.subTest(side=side):
+                sim = self.moving_wall_gas()
+                wall_speed = -side * 0.3
+                initial_x = sim.barrier_x + side * (sim.radius + 0.001)
+                initial_v = -side * 1.0
+                sim.positions[0, 0] = initial_x
+                sim.velocities[0] = [initial_v, 0.2]
+                sim.barrier_goal = sim.barrier_fraction + wall_speed / (WORLD_W * BARRIER_RESPONSE)
+                contact_time = 0.001 / 0.7
+                outgoing = 2.0 * wall_speed - initial_v
+                expected_x = (sim.barrier_x + wall_speed * contact_time + side * sim.radius
+                              + outgoing * (DT - contact_time))
+                sim.step(DT)
+                self.assertAlmostEqual(sim.positions[0, 0], expected_x)
+                self.assertAlmostEqual(sim.velocities[0, 0], outgoing)
+                self.assertAlmostEqual(sim.velocities[0, 1], 0.2)
+
+    def test_moving_wall_cooling_preserves_tangential_motion_in_a_force_field(self):
+        for accelerated in (True, False):
+            for side in (-1, 1):
+                with self.subTest(accelerated=accelerated, side=side):
+                    sim = self.moving_wall_gas()
+                    potential = np.linspace(0, 1, POTENTIAL_POINTS)
+                    sim.set_potential(potential if side == -1 else potential[::-1])
+                    wall_speed = -side * 0.5
+                    sim.positions[0, 0] = sim.barrier_x + side * (sim.radius + 0.0001)
+                    sim.velocities[0] = [-side * 1.0, 0.01]
+                    sim.barrier_goal = sim.barrier_fraction + wall_speed / (WORLD_W * BARRIER_RESPONSE)
+                    force = sim.force_x(sim.positions[:, 0])[0]
+                    relative = -0.5
+                    contact_time = 0.0002 / (-relative + np.sqrt(relative**2 - 2 * side * force * 0.0001))
+                    incoming = -side + force * contact_time
+                    outgoing = 2 * wall_speed - incoming
+                    expected_v = outgoing + force * (DT - contact_time)
+                    initial_energy = sim.mechanical_energy()
+                    expected_work = 2 * wall_speed * (wall_speed - incoming)
+                    with patch('boltzmann_lab.core.simulation.NUMBA_OK', accelerated):
+                        sim.step(DT)
+                    self.assertAlmostEqual(sim.velocities[0, 0], expected_v, places=10)
+                    self.assertAlmostEqual(sim.velocities[0, 1], 0.01, places=10)
+                    self.assertAlmostEqual(sim.mechanical_energy(), initial_energy + expected_work, places=10)
+
+    def test_moving_wall_catches_a_stationary_particle_without_losing_its_side(self):
+        for side in (-1, 1):
+            with self.subTest(side=side):
+                sim = self.moving_wall_gas()
+                sim.positions[0, 0] = sim.barrier_x + side * (sim.radius + 0.001)
+                sim.velocities[0] = [0.0, 0.1]
+                sim.barrier_goal = 0.1 if side == -1 else 0.9
+                sim.step(DT)
+                self.assertGreater(side * (sim.positions[0, 0] - sim.barrier_x), sim.radius)
+                self.assertAlmostEqual(sim.velocities[0, 0], 2 * sim.barrier_velocity)
+                self.assertAlmostEqual(sim.velocities[0, 1], 0.1)
+
+    def test_moving_circles_transfer_work_without_slowing_remote_particles(self):
+        for accelerated in (True, False):
+            for direction in (-1, 1):
+                for does_work in (True, False):
+                    with self.subTest(accelerated=accelerated, direction=direction, does_work=does_work):
+                        sim = BoltzmannSimulation()
+                        sim.n = 2
+                        sim.barrier_mode = 3
+                        sim.scatter_count = 1
+                        sim.barrier_does_work = does_work
+                        sim.set_potential([0, 0])
+                        circle = sim.obstacles()[0]
+                        sim.positions = np.array([
+                            [sim.barrier_x + direction * (circle.a + sim.radius + 0.001), circle.cy],
+                            [0.3, 0.2],
+                        ])
+                        sim.velocities = np.array([[-direction * 0.2, 0.0], [0.2, 0.1]])
+                        remote_position = sim.positions[1].copy()
+                        sim.barrier_goal = 0.9 if direction == 1 else 0.1
+                        with patch('boltzmann_lab.core.simulation.NUMBA_OK', accelerated):
+                            sim.step(DT)
+                            wall_speed = sim.barrier_velocity if does_work else 0.0
+                            reflected_speed = 2 * wall_speed + direction * 0.2
+                            np.testing.assert_allclose(sim.velocities[0], [reflected_speed, 0.0], atol=1e-9)
+                            np.testing.assert_allclose(sim.velocities[1], [0.2, 0.1], atol=1e-10)
+                            expected_energy = 0.5 * (reflected_speed**2 + 0.2**2 + 0.1**2)
+                            self.assertAlmostEqual(sim.mechanical_energy(), expected_energy, places=8)
+
+                            # Continue dragging, then release; the remote particle
+                            # must continue its free flight throughout both phases.
+                            for _ in range(9):
+                                sim.step(DT)
+                            sim.barrier_goal = sim.barrier_fraction
+                            for _ in range(10):
+                                sim.step(DT)
+                            np.testing.assert_allclose(sim.velocities[1], [0.2, 0.1], atol=1e-10)
+                            np.testing.assert_allclose(sim.positions[1], remote_position + 20 * DT * np.array([0.2, 0.1]),
+                                                       atol=1e-10)
+                            self.assertAlmostEqual(sim.mechanical_energy(), expected_energy, places=8)
 
     def test_parameter_changes_define_a_new_energy_without_resetting_temperature(self):
         sim = self.make_gas()

@@ -4,6 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <title>Авторы — BoltzmannLab</title>
+    <style>
+        .author-list, .author-card {
+            table-layout: fixed;
+        }
+        .author-card {
+            max-width: 480px;
+            margin-inline: auto;
+        }
+        .author-photo {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        @media (max-width: 800px) {
+            .author-list > tbody > tr > td {
+                display: block;
+                width: auto;
+            }
+        }
+    </style>
 </head>
 
 <body bgcolor="#eaf2fa" text="#172b45">
@@ -31,15 +51,15 @@
                         </tr>
                         <tr>
                             <td>
-                                <table width="100%" cellpadding="18" cellspacing="12">
+                                <table class="author-list" width="100%" cellpadding="18" cellspacing="12">
                                     <tr>
                                         <td width="50%" align="center" valign="top" bgcolor="#ffffff" border="1"
                                             bordercolor="#c6d9e9">
-                                            <table width="100%" cellpadding="8" cellspacing="0" border="1"
+                                            <table class="author-card" width="100%" cellpadding="8" cellspacing="0" border="1"
                                                 bordercolor="#c6d9e9">
                                                 <tr>
                                                     <td align="center" bgcolor="#e0f2fe">
-                                                        <!-- Замените заглушку на <img src="authors/author1.jpg" width="126" height="126" alt="Фото автора 1"> -->
+                                                        <!-- Замените заглушку на <img class="author-photo" src="authors/author1.jpg" alt="Фото автора 1"> -->
                                                         <font color="#1676a8" size="5"><b>МЕСТО ДЛЯ ФОТО 1</b></font>
                                                     </td>
                                                 </tr>
@@ -48,7 +68,7 @@
                                                         <font color="#1676a8" size="2"><b>РАЗРАБОТЧИК · АВТОР
                                                                 ПРОЕКТА</b></font>
                                                         <h2>
-                                                            <font color="#10243c">Имя Фамилия</font>
+                                                            <font color="#10243c">Ильясов Ролан</font>
                                                         </h2>
                                                         <font color="#526981">
                                                             Разработка программы, моделирование и реализация физических
@@ -60,12 +80,12 @@
                                         </td>
                                         <td width="50%" align="center" valign="top" bgcolor="#ffffff" border="1"
                                             bordercolor="#c6d9e9">
-                                            <table width="100%" cellpadding="8" cellspacing="0" border="1"
+                                            <table class="author-card" width="100%" cellpadding="8" cellspacing="0" border="1"
                                                 bordercolor="#c6d9e9">
                                                 <tr>
                                                     <td align="center" bgcolor="#e0f2fe">
-                                                        <!-- Замените заглушку на <img src="authors/author2.jpg" width="126" height="126" alt="Фото автора 2"> -->
-                                                        <font color="#1676a8" size="5"><b>МЕСТО ДЛЯ ФОТО 2</b></font>
+                                                        <img class="author-photo" src="authors/2.jpg" alt="Фото автора 2">
+                                                        <!-- <font color="#1676a8" size="5"><b>МЕСТО ДЛЯ ФОТО 2</b></font> -->
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -73,7 +93,7 @@
                                                         <font color="#1676a8" size="2"><b>РАЗРАБОТЧИК · АВТОР
                                                                 ПРОЕКТА</b></font>
                                                         <h2>
-                                                            <font color="#10243c">Имя Фамилия</font>
+                                                            <font color="#10243c">Новикова Евгения</font>
                                                         </h2>
                                                         <font color="#526981">
                                                             Проектирование интерфейса, исследовательская работа и
@@ -97,20 +117,35 @@
                                 <table width="68%" cellpadding="18" cellspacing="0" bgcolor="#ffffff" border="1"
                                     bordercolor="#a9c9df">
                                     <tr>
-                                        <td align="center" bgcolor="#e0f2fe">
-                                            <!-- Замените заглушку на <img src="authors/supervisor.jpg" width="114" height="114" alt="Фото научного руководителя"> -->
-                                            <font color="#1676a8" size="5"><b>МЕСТО ДЛЯ ФОТО</b></font>
-                                        </td>
-                                    </tr>
-                                    <tr>
                                         <td align="center">
-                                            <font color="#1676a8" size="2"><b>НАУЧНЫЙ РУКОВОДИТЕЛЬ</b></font>
+                                            <font color="#1676a8" size="2"><b>НАУЧНЫЙ КОНСУЛЬТАНТ</b></font>
                                             <h2>
-                                                <font color="#10243c">Имя Отчество Фамилия</font>
+                                                <font color="#10243c">Чичигина Ольга Александровна</font>
                                             </h2>
                                             <font color="#526981">
                                                 Научное консультирование и методическое сопровождение проекта.
                                             </font>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td height="32"></td>
+                        </tr>
+                        <tr>
+                            <td align="center">
+                                <table width="68%" cellpadding="18" cellspacing="0" bgcolor="#ffffff" border="1"
+                                    bordercolor="#c6d9e9">
+                                    <tr>
+                                        <td align="left">
+                                            <h3>
+                                                <font color="#10243c">Благодарности</font>
+                                            </h3>
+                                            <!-- Добавляйте новые имена отдельными элементами списка. -->
+                                            <ul>
+                                                <li>Бахлыков Владимир</li>
+                                            </ul>
                                         </td>
                                     </tr>
                                 </table>

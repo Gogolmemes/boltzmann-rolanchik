@@ -738,6 +738,57 @@ class BoltzmannSimulation:
         bounce = hit & (v < w)
         self.velocities[bounce, 0] = 2.0 * w - self.velocities[bounce, 0]
 
+    def _moving_barrier_collision(self, old_x, old_bx, dt):
+        """Split the Verlet step at contact and measure the wall's impulse work.
+
+        Clamping to the final wall position loses the flight after impact.
+        Measuring work from half-step velocities also mistakes force work for
+        wall work, which can make the energy correction stop the whole gas.
+        """
+        w = self.barrier_velocity
+        side = np.where(old_x < old_bx, -1.0, 1.0)
+        acceleration = self.force_x(old_x)
+        initial_velocity = self.velocities[:, 0] - 0.5 * dt * acceleration
+        gap = side * (old_x - old_bx) - self.radius
+        relative = side * (initial_velocity - w)
+        normal_acceleration = side * acceleration
+
+        # First approaching root of gap + relative*t + a*t*t/2 = 0.
+        # This form also handles zero acceleration without cancellation.
+        discriminant = relative**2 - 2.0 * normal_acceleration * gap
+        denominator = -relative + np.sqrt(np.maximum(discriminant, 0.0))
+        contact_time = np.full(self.n, np.inf)
+        approaching = (discriminant >= 0.0) & (denominator > 0.0)
+        np.divide(2.0 * np.maximum(gap, 0.0), denominator,
+                  out=contact_time, where=approaching)
+        hit = (contact_time >= 0.0) & (contact_time <= dt)
+        indices = np.flatnonzero(hit)
+        if not len(indices):
+            return 0.0
+
+        t = contact_time[indices]
+        contact_y = self.positions[indices, 1] - self.velocities[indices, 1] * (dt - t)
+        indices = indices[~self.can_pass_array(contact_y)]
+        if not len(indices):
+            return 0.0
+
+        t = contact_time[indices]
+        remaining = dt - t
+        contact_x = old_bx + w * t + side[indices] * self.radius
+        contact_force = self.force_x(contact_x)
+        incoming = initial_velocity[indices] + 0.5 * t * (acceleration[indices] + contact_force)
+        outgoing = 2.0 * w - incoming
+        wall_work = float(np.sum(2.0 * w * (w - incoming)))
+
+        # A separate Verlet flight for the part of the step after reflection.
+        final_x = contact_x + outgoing * remaining + 0.5 * contact_force * remaining**2
+        final_force = self.force_x(final_x)
+        self.positions[indices, 0] = final_x
+        # step() still applies its common final half kick afterwards.
+        self.velocities[indices, 0] = (outgoing + 0.5 * remaining * (contact_force + final_force)
+                                      - 0.5 * dt * final_force)
+        return wall_work
+
     def _enforce_barrier(self):
         """Страховка после столкновений частиц друг с другом."""
 
@@ -1008,10 +1059,16 @@ class BoltzmannSimulation:
             self.positions += self.velocities * dt
 
         self._apply_outer_walls()
-        moving_wall = self.barrier_mode in (1, 2, 4) and self.collision_wall_velocity() != 0.0
+        # Scatterers transfer energy too; omitting them makes the energy
+        # correction remove their work by slowing every particle in the gas.
+        moving_wall = self.barrier_mode in (1, 2, 3, 4) and self.collision_wall_velocity() != 0.0
         kinetic_before_wall = self.kinetic_energy() if moving_wall else 0.0
-        self._barrier_collision(old_x, old_bx)
-        wall_work = self.kinetic_energy() - kinetic_before_wall if moving_wall else 0.0
+        if moving_wall and self.barrier_mode in (1, 2):
+            wall_work = self._moving_barrier_collision(old_x, old_bx, dt)
+            self._apply_outer_walls()
+        else:
+            self._barrier_collision(old_x, old_bx)
+            wall_work = self.kinetic_energy() - kinetic_before_wall if moving_wall else 0.0
 
         if accelerated:
             finish_kick(self.positions, self.velocities, self.gradient, self.energy_scale, WORLD_W, dt)

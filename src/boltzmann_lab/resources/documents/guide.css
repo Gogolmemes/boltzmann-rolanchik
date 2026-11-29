@@ -1,0 +1,78 @@
+html {
+    color: #0f172a;
+    background: #fff;
+    font: 18px/1.6 "Segoe UI", Arial, sans-serif;
+}
+
+body { margin: 0; }
+
+main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(16px, 4vw, 48px);
+}
+
+p, li, dd { max-width: 78ch; }
+
+h1, h2, h3 { line-height: 1.2; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+h2 { font-size: 1.6rem; }
+h3 { margin: 1.5em 0 .45em; font-size: 1.22rem; }
+h3 + p { margin-top: 0; }
+
+section > h2 {
+    margin: 0 0 .7em;
+    padding-bottom: .4em;
+    border-bottom: 2px solid #1e40af;
+}
+
+section {
+    margin-top: 2.8rem;
+    scroll-margin-top: 1rem;
+}
+
+nav {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f1f5f9;
+}
+
+nav h2 { margin: 0 0 .4em; font-size: 1.2rem; }
+nav ol { margin: 0; }
+a { color: #075985; text-underline-offset: .15em; }
+a:focus-visible { outline: 2px solid #075985; outline-offset: 3px; }
+
+ol, ul { padding-inline-start: 1.5rem; }
+li + li { margin-top: .3em; }
+dt { margin-top: .85em; font-weight: 700; }
+dd { margin: .15em 0 0; }
+kbd { font: inherit; font-weight: 700; }
+
+figure {
+    margin: 1rem 0 1.55rem;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+figure.narrow { width: 100%; max-width: 590px; box-sizing: border-box; }
+figure img, figure video { display: block; max-width: 100%; height: auto; }
+figure video {
+    width: 100%;
+    background: #0b1220;
+}
+figcaption { padding: .6em .9em; font-size: .9rem; }
+
+.pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    align-items: start;
+    gap: .85rem;
+}
+
+@media (max-width: 640px) {
+    .pair { display: block; }
+}

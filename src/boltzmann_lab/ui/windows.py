@@ -4,7 +4,7 @@ import pygame  # Импорт pygame для рисования в памяти
 import pyqtgraph as pg  # Импорт графиков PyQtGraph
 
 from PyQt6.QtCore import (  # Импорт базовых классов PyQt
-    Qt, QTimer, pyqtSignal, QUrl,
+    Qt, QTimer, pyqtSignal, QUrl, QEvent,
 )
 
 from PyQt6.QtGui import (  # Импорт графических элементов
@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (  # Импорт виджетов интерфей�
     QApplication, QComboBox, QDoubleSpinBox, QFormLayout, QFrame,
     QGroupBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton,
     QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget, QCheckBox,
-    QStackedWidget, QSplitter,
+    QStackedWidget, QSplitter, QToolButton,
 )
 
 from boltzmann_lab.core.config import (  # Импорт констант
@@ -88,7 +88,7 @@ def bin_count(n_particles):
 
 DIST_TEXT = {  # Тексты для нижнего графика и статистики
     "ru": {
-        "bins": "бинов",
+        "bins": "интервалов",
         "few": "Мало частиц: гистограмма грубая, увеличьте число частиц",
         "density": "Плотность<br>вероятности",
     },
@@ -133,6 +133,8 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.surface = pygame.Surface((FIELD_WIDTH, FIELD_HEIGHT), depth=32)
 
         self._build_ui()  # Создание интерфейса (кнопки, графики)
+        self.sim.barrier_goal = self.barrier_position_spin.value()
+        self.sim.barrier_fraction = self.sim.barrier_goal
         self._connect_signals()  # Подключение кнопок к действиям
 
         self.language_combo.blockSignals(True)  # Временно отключаем сигналы
@@ -141,7 +143,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
 
         self.set_language(language)  # Применение языка ко всем надписям
         fit_window_to_screen(self)
-        self._start_default_state()  # Стартовое состояние: одна яма, движение
+        self._start_default_state()  # Стартовое состояние: периодический потенциал, движение
 
         self._update_parameter_limits()
         self.timer = QTimer(self)  # Таймер для анимации
@@ -250,7 +252,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.energy_spin.setRange(*PARAMETER_RANGES["energy_scale"])
         self.energy_spin.setDecimals(2)
         self.energy_spin.setSingleStep(0.25)
-        self.energy_spin.setValue(5.0)
+        self.energy_spin.setValue(1.5)
 
         self.particles_label = QLabel()
         self.radius_label = QLabel()
@@ -280,11 +282,12 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         barrier_form = QFormLayout(self.barrier_group)
         self.barrier_combo = QComboBox()
         self.barrier_combo.addItems(["", "", "", "", ""])
+        self.barrier_combo.setCurrentIndex(3)
         self.barrier_position_spin = QDoubleSpinBox()
         self.barrier_position_spin.setRange(*PARAMETER_RANGES["barrier_goal"])
         self.barrier_position_spin.setDecimals(3)
         self.barrier_position_spin.setSingleStep(0.001)
-        self.barrier_position_spin.setValue(0.50)
+        self.barrier_position_spin.setValue(0.30)
 
         self.pore_spin = QSpinBox()
         self.pore_spin.setRange(*PARAMETER_RANGES["pore_px"])
@@ -299,13 +302,13 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.scatter_shape_combo.addItems(["", "", "", "", "", ""])
         self.scatter_count_spin = QSpinBox()
         self.scatter_count_spin.setRange(*PARAMETER_RANGES["scatter_count"])
-        self.scatter_count_spin.setValue(3)
+        self.scatter_count_spin.setValue(8)
         self.scatter_size_spin = QSpinBox()
         self.scatter_size_spin.setRange(*PARAMETER_RANGES["scatter_size_px"])
-        self.scatter_size_spin.setValue(16)
+        self.scatter_size_spin.setValue(4)
         self.scatter_columns_spin = QSpinBox()
         self.scatter_columns_spin.setRange(*PARAMETER_RANGES["scatter_columns"])
-        self.scatter_columns_spin.setValue(1)
+        self.scatter_columns_spin.setValue(3)
         self.scatter_angle_spin = QSpinBox()
         self.scatter_angle_spin.setRange(*PARAMETER_RANGES["scatter_angle"])
         self.scatter_angle_spin.setSingleStep(15)
@@ -352,7 +355,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         barrier_form.addRow(self.p_rl_label, self.p_rl_spin)
 
         self.barrier_work_check = QCheckBox()
-        self.barrier_work_check.setChecked(True)
+        self.barrier_work_check.setChecked(False)
         barrier_form.addRow(self.barrier_work_check)
         self.controls_layout.addWidget(self.barrier_group)
 
@@ -561,20 +564,36 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         right_layout.addWidget(self.distribution_title)
         right_layout.addWidget(self.distribution_plot, 2)
 
-        # Keep live readings visible while the settings above them scroll.
+        # The heading stays available while readings are collapsed.
         self.statistics_group = QGroupBox()
+        self.statistics_group.setObjectName("statisticsGroup")
+        self.statistics_group.setStyleSheet(
+            "#statisticsGroup { margin-top: 0; padding: 6px; }")
         statistics_layout = QVBoxLayout(self.statistics_group)
-        statistics_layout.setContentsMargins(8, 12, 8, 6)
+        statistics_layout.setContentsMargins(2, 2, 2, 2)
         statistics_layout.setSpacing(4)
+        self.statistics_header = QToolButton()
+        self.statistics_header.installEventFilter(self)
+        self.statistics_header.setCheckable(True)
+        self.statistics_header.setChecked(True)
+        self.statistics_header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.statistics_header.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        statistics_layout.addWidget(self.statistics_header)
+        self.statistics_content = QWidget()
+        statistics_content_layout = QVBoxLayout(self.statistics_content)
+        statistics_content_layout.setContentsMargins(0, 0, 0, 0)
+        statistics_content_layout.setSpacing(4)
+        statistics_layout.addWidget(self.statistics_content)
+        self.statistics_header.toggled.connect(self.toggle_statistics)
         self.stats_label = QLabel()
         self.stats_label.setWordWrap(True)
         self.stats_label.setTextFormat(Qt.TextFormat.RichText)
         self.stats_label.setStyleSheet("font-size: 18pt; font-weight: 750;")
-        statistics_layout.addWidget(self.stats_label)
+        statistics_content_layout.addWidget(self.stats_label)
         self.histogram_warning_label = QLabel()
         self.histogram_warning_label.setWordWrap(True)
         self.histogram_warning_label.setStyleSheet("color: #92400e;")
-        statistics_layout.addWidget(self.histogram_warning_label)
+        statistics_content_layout.addWidget(self.histogram_warning_label)
         controls_column_layout.addWidget(self.statistics_group)
 
         self.free_energy_plot = PresentationPlot()
@@ -618,6 +637,24 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
             controls_width = min(520, max(340, int(width * 0.30)))
             self.main_splitter.setSizes([controls_width, max(180, width - controls_width)])
             self._splitter_initialized = True
+
+    def eventFilter(self, watched, event):
+        if (watched is self.statistics_header
+                and event.type() == QEvent.Type.ShortcutOverride
+                and event.key() == Qt.Key.Key_Space):
+            # Let the focused button handle Space before the demon shortcut.
+            event.accept()
+            return True
+        return super().eventFilter(watched, event)
+
+    def toggle_statistics(self, expanded):
+        self.statistics_content.setVisible(expanded)
+        self.statistics_header.setArrowType(
+            Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
+        self.statistics_header.setToolTip(self.tr(
+            "collapse_statistics" if expanded else "expand_statistics"))
+        if expanded:
+            self.update_statistics()
 
     def toggle_potential_plot(self, expanded):
         if expanded:
@@ -766,7 +803,9 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         ]
         for i, name in enumerate(barrier_names):
             self.barrier_combo.setItemText(i, name)
-        self.statistics_group.setTitle(self.tr("statistics_group"))
+        self.statistics_header.setText(self.tr("statistics_group"))
+        self.statistics_header.setAccessibleName(self.tr("statistics_group"))
+        self.toggle_statistics(self.statistics_header.isChecked())
         self.potential_title.setText(self.tr("potential_title"))
         self.distribution_title.setText(self.tr("distribution_title"))
         self.free_energy_title.setText(self.tr("free_energy_title"))
@@ -1185,13 +1224,13 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
 
         text_pack = DIST_TEXT[self.language]
         rows = [
-            (f"{self.tr('com')}:", f"{com:.3f}"),
-            (f"{self.tr('entropy')}:", f"{entropy:.4f}"),
-            (f"{self.tr('effective_temperature')}:", f"{temp:.4f}"),
-            (f"{self.tr('mean_potential_energy')}:", f"{mean_u:.3f}"),
+            (f"{self.tr('com')}:", f"{com:.2f}"),
+            (f"{self.tr('entropy')}:", f"{entropy:.2f}"),
+            (f"{self.tr('effective_temperature')}:", f"{temp:.2f}"),
+            (f"{self.tr('mean_potential_energy')}:", f"{mean_u:.2f}"),
         ]
         if not self.free_energy_title.isChecked():
-            rows.append((f"{self.tr('free_energy')}:", f"{free_f:.3f}"))
+            rows.append((f"{self.tr('free_energy')}:", f"{free_f:.2f}"))
         self.stats_label.setText(
             '<table width="100%" cellspacing="0" cellpadding="0">'
             + ''.join(f'<tr><td>{name}</td><td align="right" style="white-space: nowrap">{value}</td></tr>'
@@ -1250,7 +1289,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
             self.demon_label.setText(
                 f"{self.tr('demon_particle')}: "
                 f"<span style='color:{DEMON_TEXT_COLORS[c]}'>{self.tr(f'demon_color_{c + 1}')}</span>, "
-                f"|v| = {speed:.2f}, {direction} "
+                f"{self.tr('particle_speed')}: {speed:.2f}, {direction} "
                 f"({self.tr('demon_queue')}: {len(queue)})"
             )
         else:
@@ -1269,9 +1308,9 @@ class InfoPage(QWidget):  # Класс для страниц с текстом (
                 return False
             return super().acceptNavigationRequest(url, navigation_type, is_main_frame)
 
-    def __init__(self, html_by_language):
+    def __init__(self, document_name):
         super().__init__()
-        self.html_by_language = html_by_language
+        self.document_name = document_name
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
         top = QHBoxLayout()
@@ -1295,7 +1334,12 @@ class InfoPage(QWidget):  # Класс для страниц с текстом (
 
     def set_language(self, language):  # Установка языка для страницы
         self.menu_button.setText(MENU_TEXT[language]["main_menu"])
-        self.browser.setHtml(presentation_document(self.html_by_language[language]), self.base_url)
+        if self.document_name in ("instructions", "theory"):
+            path = resource_path("documents", language, f"{self.document_name}.html")
+            self.browser.load(QUrl.fromLocalFile(str(path.resolve())))
+        else:
+            html = load_document(language, self.document_name)
+            self.browser.setHtml(presentation_document(html), self.base_url)
 
 
 class BackgroundPage(QWidget):  # Класс для рисования фона в главном меню
@@ -1338,9 +1382,7 @@ class AppWindow(QMainWindow):  # Главное окно приложения (�
         self.setCentralWidget(self.stack)
         self._build_menu_page()
         self.pages = [
-            InfoPage({language: load_document(language, "instructions") for language in ("ru", "en")}),
-            InfoPage({language: load_document(language, "authorship") for language in ("ru", "en")}),
-            InfoPage({language: load_document(language, "theory") for language in ("ru", "en")}),
+            InfoPage(name) for name in ("instructions", "authorship", "theory")
         ]
         for page in self.pages:
             page.menuRequested.connect(self.back_to_menu)
