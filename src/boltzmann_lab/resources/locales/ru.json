@@ -159,8 +159,8 @@
     "result_message": "Ответ раскрыт. Сравните начало и конец опыта.",
     "concealed": "Молекулы скрыты до конца опыта",
     "preview": "Здесь появится конечное состояние опыта",
-    "elapsed": "Прошло {elapsed:.1f} из {duration:.1f}",
-    "score": "Верно: {correct} из {played}\nСерия: {streak} · Наугад: {chance:.0f}%",
+    "elapsed": "Прошло {elapsed:.2f} из {duration:.2f}",
+    "score": "Верно: {correct} из {played}\nСерия: {streak} · Наугад: {chance}",
     "correct": "Верно",
     "wrong": "Не угадано",
     "result_detail": "{verdict}. Начало: {origin}.\nВ исходной яме осталось {retained} из {count} молекул.",
@@ -180,6 +180,6 @@
     "error_bad_choice": "Выберите доступную яму.",
     "error_round_active": "Сначала завершите текущий раунд.",
     "error_overheat": "Опыт остановлен из-за превышения допустимой температуры. Измените условия и попробуйте снова.",
-    "conditions": "Условия раунда:\nНачальная температура: {temperature:.2f}\nВремя за закрытым экраном: {duration:.1f}\nМолекул: {count}"
+    "conditions": "Условия раунда:\nНачальная температура: {temperature:.2f}\nВремя за закрытым экраном: {duration:.2f}\nМолекул: {count}"
   }
 }

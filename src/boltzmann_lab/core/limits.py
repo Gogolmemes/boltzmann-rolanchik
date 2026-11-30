@@ -19,7 +19,7 @@ GAME_HEIGHT_RANGE = (0.1, 12.0)
 PARAMETER_RANGES = {
     "n": (1, MAX_PARTICLES), "radius_px": (1, 5),
     "temperature": (0.0, 10.0), "energy_scale": (0.0, 12.0),
-    "barrier_mode": (0, 5), "barrier_goal": (0.1, 0.9),
+    "barrier_mode": (0, 5), "barrier_goal": (BARRIER_MIN, BARRIER_MAX),
     "pore_px": (4, 100), "scatter_shape": (0, 5),
     "scatter_count": (1, 8), "scatter_size_px": (4, 40),
     "scatter_columns": (1, 3), "scatter_angle": (0, 359),
@@ -53,7 +53,8 @@ def fill_fraction(count, radius_px, area_fraction=1.0):
 
 
 def radius_capacity(count):
-    return max(r for r in range(1, 6) if count <= particle_capacity(r))
+    minimum, maximum = PARAMETER_RANGES["radius_px"]
+    return max(r for r in range(minimum, maximum + 1) if count <= particle_capacity(r))
 
 
 def validate_parameters(sim):

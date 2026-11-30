@@ -4,7 +4,7 @@ import pygame  # Импорт pygame для рисования в памяти
 import pyqtgraph as pg  # Импорт графиков PyQtGraph
 
 from PyQt6.QtCore import (  # Импорт базовых классов PyQt
-    Qt, QTimer, pyqtSignal, QUrl, QEvent,
+    Qt, QTimer, pyqtSignal, QUrl, QEvent, QSignalBlocker,
 )
 
 from PyQt6.QtGui import (  # Импорт графических элементов
@@ -117,7 +117,6 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.sim = BoltzmannSimulation()  # Создание физической симуляции
         self.bins = bin_count(self.sim.n)  # Число бинов гистограммы по числу частиц
         self.running = False  # Флаг: запущена ли анимация
-        self.potential_defined = False  # Флаг: нарисован ли график энергии
         self._last_queue_len = 0  # Для отслеживания очереди Демона
         self._bg_surface = None  # Кэш для фона (потенциальной энергии)
         self.simulation_time = 0.0
@@ -317,8 +316,8 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         # Полупроницаемая стенка
         self.p_lr_spin = QDoubleSpinBox()
         self.p_rl_spin = QDoubleSpinBox()
-        for spin in (self.p_lr_spin, self.p_rl_spin):
-            spin.setRange(0.0, 1.0)
+        for spin, key in ((self.p_lr_spin, "p_lr"), (self.p_rl_spin, "p_rl")):
+            spin.setRange(*PARAMETER_RANGES[key])
             spin.setDecimals(2)
             spin.setSingleStep(0.05)
             spin.setValue(0.50)
@@ -686,7 +685,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.free_energy_curve.setData([], [])
         self.free_energy_current.setData([], [])
         self.free_energy_plot.setXRange(0.0, 1.0, padding=0)
-        if self.potential_defined:
+        if self.sim.potential_defined:
             self._record_free_energy()
         self._update_free_energy_plot()
         self.update_statistics()
@@ -767,6 +766,8 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
 
     def set_language(self, language):  # Установка всех надписей на выбранном языке
         self.language = language
+        with QSignalBlocker(self.language_combo):
+            self.language_combo.setCurrentIndex(0 if language == "ru" else 1)
         self.setWindowTitle(self.tr("window"))
         self.language_label.setText(self.tr("language"))
         self.menu_button.setText(MENU_TEXT[language][self.back_menu_key])
@@ -918,22 +919,13 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.update_statistics()
 
     def new_potential(self):  # Начать рисовать новый график с нуля
-        self._field_dirty = True
-        self._bg_surface = None
-        self.running = False
-        self.potential_defined = False
-        self.potential_title.setChecked(True)
-        self.potential_plot.begin_new()
-        self._reset_distribution_plot()
-        self._reset_free_energy_history()
-        self.update_start_button()
-        self.update_status()
+        self.clear_potential()
 
     def clear_potential(self):  # Полностью очистить график
         self._field_dirty = True
         self._bg_surface = None
         self.running = False
-        self.potential_defined = False
+        self.sim.clear_potential()
         self.potential_title.setChecked(True)
         self.potential_plot.clear_drawing()
         self.potential_plot.drawing_enabled = True
@@ -941,6 +933,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self._reset_free_energy_history()
         self.update_start_button()
         self.update_status()
+        self.update_statistics()
 
     def apply_drawn_potential(self):  # Применить нарисованный мышкой график
         potential = self.potential_plot.compile_potential()
@@ -977,7 +970,6 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.sim.set_potential(potential)
         self._field_dirty = True
         self._update_parameter_limits()
-        self.potential_defined = True
         self.potential_plot.show_applied(potential)
         self._reset_free_energy_history()
         self.running = True
@@ -1067,12 +1059,10 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self._field_dirty = True
         self.sim.n = int(value)
         self.bins = bin_count(self.sim.n)
-        self.sim.reset_particles(equilibrium=self.potential_defined)
+        self.sim.reset_particles()
         self._update_parameter_limits()
         self._reset_free_energy_history()
         self.update_distribution()
-
-        self._update_parameter_limits()
 
     def radius_changed(self, value):  # Изменение радиуса частиц
         self._field_dirty = True
@@ -1085,13 +1075,13 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
     def reset_particles(self):  # Кнопка "Распределить заново"
         self.parameters_changed()
         self.sim.n = self.particles_spin.value()
-        self.sim.reset_particles(equilibrium=self.potential_defined)
+        self.sim.reset_particles()
         self._update_parameter_limits()
         self._reset_free_energy_history()
         self.update_distribution()
 
     def toggle_running(self):  # Кнопка "Старт/Пауза"
-        if not self.potential_defined:
+        if not self.sim.potential_defined:
             QMessageBox.information(self, self.tr("window"), self.tr("no_potential"))
             return
         self.running = not self.running
@@ -1108,7 +1098,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         if self.sim.demon_mode and self.sim.demon_queue:
             self.status_label.setText(self.tr("demon_wait"))
             return
-        if not self.potential_defined:
+        if not self.sim.potential_defined:
             self.status_label.setText(self.tr("draw_status"))
         elif self.running:
             self.status_label.setText(self.tr("running_status"))
@@ -1117,6 +1107,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
 
     def handle_temperature_limit(self, error: TemperatureLimitExceeded):  # Обработка перегрева
         self.running = False
+        self.update_start_button()
         QMessageBox.warning(
             self,
             self.tr("temperature_limit_title"),
@@ -1128,12 +1119,15 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
         self.sim.reset_particles()
         self._reset_free_energy_history()
         self.render_particle_field()
+        self.update_demon_panel()
+        self.update_distribution()
+        self.update_statistics()
 
     def animation_frame(self):  # Главный цикл анимации (вызывается по таймеру FPS)
         self._update_parameter_limits()
-        active = self.running and self.potential_defined and not self.sim.demon_queue
+        active = self.running and self.sim.potential_defined and not self.sim.demon_queue
         dirty = self._field_dirty
-        if self.running and self.potential_defined:
+        if self.running and self.sim.potential_defined:
             # Темп меняет модельное время за кадр; шаг интегратора не превышает DT.
             speed = self.playback_speed_spin.value()
             steps = max(1, math.ceil(SUBSTEPS * speed))
@@ -1179,7 +1173,7 @@ class MainWindow(ParticleRendererMixin, QMainWindow):
             self._update_free_energy_plot()
 
     def update_distribution(self, probabilities=None):  # Обновление нижнего графика (гистограмма и теория)
-        if not self.potential_defined:
+        if not self.sim.potential_defined:
             return
         bins = self.bins
         if probabilities is None:
@@ -1322,8 +1316,6 @@ class InfoPage(QWidget):  # Класс для страниц с текстом (
         layout.addLayout(top)
         self.browser = QWebEngineView()  # Встроенный браузер для HTML
         self.browser.setPage(self.ExternalLinksPage(self.browser))
-        images_path = resource_path("images").resolve()
-        self.base_url = QUrl.fromLocalFile(str(images_path) + "/")
         self.browser.setStyleSheet("""
             QWebEngineView {
                 border: 1px solid #cbd5e1;
@@ -1334,12 +1326,13 @@ class InfoPage(QWidget):  # Класс для страниц с текстом (
 
     def set_language(self, language):  # Установка языка для страницы
         self.menu_button.setText(MENU_TEXT[language]["main_menu"])
+        path = resource_path("documents", language, f"{self.document_name}.html")
+        url = QUrl.fromLocalFile(str(path.resolve()))
         if self.document_name in ("instructions", "theory"):
-            path = resource_path("documents", language, f"{self.document_name}.html")
-            self.browser.load(QUrl.fromLocalFile(str(path.resolve())))
+            self.browser.load(url)
         else:
             html = load_document(language, self.document_name)
-            self.browser.setHtml(presentation_document(html), self.base_url)
+            self.browser.setHtml(presentation_document(html), url)
 
 
 class BackgroundPage(QWidget):  # Класс для рисования фона в главном меню

@@ -127,6 +127,28 @@ class MemoryGameInterfaceTests(unittest.TestCase):
             self.finish()
             self.assertEqual(self.window.game.elapsed, self.window.delay_spin.value())
 
+    def test_failed_next_round_preserves_result_and_duration(self):
+        w = self.window
+        w.delay_spin.setValue(0.13)
+        w.start_round()
+        self.finish()
+        w.submit_answer(w.game.origin)
+        result = w.game.result
+        positions = w.sim.positions.copy()
+        self.assertEqual(w.history_table.item(0, 1).text(), "0.13")
+        self.assertIn("0.13", w.conditions_label.text())
+
+        w.count_spin.setValue(30)
+        with patch.object(w.game, "_pack_positions", side_effect=ValueError("packing_failed")):
+            with patch.object(w, "show_error") as error:
+                w.start_round()
+
+        error.assert_called_once_with("packing_failed")
+        self.assertEqual(w.game.phase, "result")
+        self.assertEqual(w.game.result, result)
+        self.assertEqual(w.sim.n, result.particle_count)
+        np.testing.assert_array_equal(w.sim.positions, positions)
+
     def test_host_can_select_by_plot_and_custom_drawing_can_be_applied(self):
         w = self.window
         w.select_well(0.8)

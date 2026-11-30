@@ -159,8 +159,8 @@
     "result_message": "Answer revealed. Compare the initial and final distributions.",
     "concealed": "Particles are hidden until the experiment ends",
     "preview": "The final state will appear here",
-    "elapsed": "Elapsed {elapsed:.1f} of {duration:.1f}",
-    "score": "Correct: {correct} of {played}\nStreak: {streak} · Chance: {chance:.0f}%",
+    "elapsed": "Elapsed {elapsed:.2f} of {duration:.2f}",
+    "score": "Correct: {correct} of {played}\nStreak: {streak} · Chance: {chance}",
     "correct": "Correct",
     "wrong": "Incorrect",
     "result_detail": "{verdict}. Initially: {origin}.\n{retained} of {count} molecules remain in the initial well.",
@@ -180,6 +180,6 @@
     "error_bad_choice": "Select an available well.",
     "error_round_active": "Finish the current round first.",
     "error_overheat": "The temperature limit was exceeded. Change the conditions and try again.",
-    "conditions": "Round conditions:\nInitial temperature: {temperature:.2f}\nTime behind the screen: {duration:.1f}\nMolecules: {count}"
+    "conditions": "Round conditions:\nInitial temperature: {temperature:.2f}\nTime behind the screen: {duration:.2f}\nMolecules: {count}"
   }
 }

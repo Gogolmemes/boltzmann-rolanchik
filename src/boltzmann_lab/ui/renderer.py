@@ -4,7 +4,7 @@ import pygame
 from boltzmann_lab.core.physics import NUMBA_OK
 from boltzmann_lab.ui.raster import paint_disks
 from PyQt6.QtGui import QImage, QPixmap
-from PyQt6.QtCore import Qt #######################################
+from PyQt6.QtCore import Qt
 
 from boltzmann_lab.core.config import (
     FIELD_WIDTH,
@@ -13,7 +13,6 @@ from boltzmann_lab.core.config import (
     WORLD_W,
     POTENTIAL_POINTS,
     DEMON_COLORS,
-    DEMON_HEX,
 )
 
 
@@ -28,7 +27,7 @@ class ParticleRendererMixin:
         # Фон показывает потенциальную энергию
         # ----------------------------------------------------
 
-        if self.potential_defined:
+        if self.sim.potential_defined:
             if self._bg_surface is None:
                 self._bg_surface = self._build_background()
 

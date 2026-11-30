@@ -31,7 +31,6 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.back_menu_key = back_menu_key
         self.game = MemoryGame()
         self.sim = self.game.sim
-        self.potential_defined = True
         self._bg_surface = None
         self.particle_draw_radius_px = 4
         self.surface = pygame.Surface((FIELD_WIDTH, FIELD_HEIGHT), depth=32)
@@ -347,7 +346,6 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
             return
         self.game.set_potential(preset_potential(index + 2))
         self._bg_surface = None
-        self.potential_defined = True
         self.potential_plot.show_applied(self.sim.potential)
         self._populate_origins()
         self.update_view()
@@ -357,7 +355,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
             return
         self.game.clear_round()
         self.game.wells = []
-        self.potential_defined = False
+        self.sim.clear_potential()
         self.preset_combo.blockSignals(True)
         self.preset_combo.setCurrentIndex(3)
         self.preset_combo.blockSignals(False)
@@ -376,7 +374,6 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         except ValueError as error:
             self.show_error(str(error))
             return
-        self.potential_defined = True
         self._bg_surface = None
         self.potential_plot.show_applied(self.sim.potential)
         self._populate_origins()
@@ -413,8 +410,6 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
                             self.count_spin.value(), self.height_spin.value(),
                             None if origin < 0 else origin)
         except ValueError as error:
-            self.game.clear_round()
-            self.update_view()
             self.show_error(str(error))
             return
         self._bg_surface = None
@@ -478,7 +473,7 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self.history_table.setHorizontalHeaderLabels([self.tr(k) for k in ("table_temperature", "table_delay", "table_wells", "table_answer", "table_result")])
         self.history_table.setRowCount(len(self.game.results))
         for row, result in enumerate(self.game.results):
-            values = (f"{result.temperature:.2f}", f"{result.duration:.1f}", str(result.well_count),
+            values = (f"{result.temperature:.2f}", f"{result.duration:.2f}", str(result.well_count),
                       str(result.guess + 1), self.tr("correct" if result.correct else "wrong"))
             for column, value in enumerate(values):
                 self.history_table.setItem(row, column, QTableWidgetItem(value))
@@ -511,7 +506,11 @@ class MemoryGameWindow(ParticleRendererMixin, QMainWindow):
         self._toggle(self.distribution_title, self.distribution_plot,
                      self.distribution_title.isChecked() and phase in ("guess", "result"))
         self.distribution_title.setVisible(phase in ("guess", "result"))
-        chance = 100 * self.game.chance_sum / self.game.played if self.game.played else 100 / max(1, len(self.game.wells))
+        chance = "—"
+        if self.game.played:
+            chance = f"{100 * self.game.chance_sum / self.game.played:.0f}%"
+        elif self.game.wells:
+            chance = f"{100 / len(self.game.wells):.0f}%"
         self.score_label.setText(self.tr("score").format(correct=self.game.correct, played=self.game.played,
                                                         streak=self.game.streak, chance=chance))
         if phase == "result":

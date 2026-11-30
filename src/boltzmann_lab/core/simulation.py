@@ -12,6 +12,8 @@ from boltzmann_lab.core.config import (
     BARRIER_MAX_SPEED,
     BARRIER_RESPONSE,
     MAX_TEMPERATURE,
+    START_PARTICLES,
+    START_TEMPERATURE,
     DT,
 )
 
@@ -63,12 +65,12 @@ class BoltzmannSimulation:
         self._theory_cache = {}
         self.rng = np.random.default_rng()  # Генератор случайных чисел (для разброса частиц)
 
-        self.n = 120  # Начальное количество частиц в симуляции
+        self.n = START_PARTICLES
 
         self.radius_px = 4  # Радиус частицы на экране (в пикселях)
         self.radius = self.radius_px / FIELD_HEIGHT  # Радиус частицы в физических единицах
 
-        self.temperature = 0.8  # Температура системы (влияет на скорость движения)
+        self.temperature = START_TEMPERATURE
         self.energy_scale = 5.0  # Множитель для потенциальной энергии (чтобы ямы/горы были выше/ниже)
         self.gamma = 2.0  # Коэффициент трения (сейчас в коде почти не используется)
 
@@ -169,6 +171,13 @@ class BoltzmannSimulation:
         )
 
         return -self.energy_scale * grad
+
+    def clear_potential(self):
+        self.potential.fill(0.0)
+        self.gradient.fill(0.0)
+        self.potential_defined = False
+        self._potential_revision += 1
+        self._theory_cache.clear()
 
     # --------------------------------------------------------
     # Частицы
@@ -273,32 +282,19 @@ class BoltzmannSimulation:
             max(self.temperature, 1e-6)
         )
 
-        self.velocities = self.rng.normal( # Центр масс
+        self.velocities = self.rng.normal(
             0.0,
             thermal_speed,
             size=(self.n, 2),
         )
 
-        # Убираем движение центра масс
-        self.velocities -= np.mean(
-            self.velocities,
-            axis=0,
-        )
-
-        # вычисляет реальную температуру
+        # Для одной частицы её скорость и есть всё тепловое движение.
         if self.n > 1:
-            current_temperature = (
-                0.5 * np.mean(
-                    np.sum(self.velocities**2, axis=1)
-                )
-            )
+            self.velocities -= np.mean(self.velocities, axis=0)
 
-            if current_temperature > 0:
-                factor = np.sqrt(
-                    self.temperature / current_temperature
-                )
-
-                self.velocities *= factor
+        current_temperature = self.effective_temperature()
+        if current_temperature > 0:
+            self.velocities *= np.sqrt(self.temperature / current_temperature)
 
         self._apply_outer_walls() # Частицы могут случайно появиться друг на друге. _resolve_collisions() расталкивает их
 
@@ -978,14 +974,15 @@ class BoltzmannSimulation:
                         np.dot(delta, delta)
                     )
 
-                    if (
-                        distance_sq >= min_distance_sq
-                        or distance_sq <= 1e-16
-                    ):
+                    if distance_sq >= min_distance_sq:
                         continue
 
-                    distance = np.sqrt(distance_sq)
-                    normal = delta / distance
+                    if distance_sq > 1e-16:
+                        distance = np.sqrt(distance_sq)
+                        normal = delta / distance
+                    else:
+                        distance = 0.0
+                        normal = np.array([1.0, 0.0])
 
                     overlap = diameter - distance
 
@@ -1249,7 +1246,7 @@ class BoltzmannSimulation:
         return float(np.mean(energies))
 
     def free_energy(self, bins=HIST_BINS):
-        """Вычисляет свободную энергию Гельмгольца: F = <U> - T*S."""
+        """Вычисляет показатель свободной энергии на частицу: F = <U> - T*S."""
         if self.n == 0:
             return 0.0
             

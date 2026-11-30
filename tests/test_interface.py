@@ -10,7 +10,8 @@ from PyQt6.QtGui import QMouseEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget, QStyle, QStyleOptionComboBox
 
-from boltzmann_lab.core.config import DT, FIELD_HEIGHT, FIELD_WIDTH, FPS, WORLD_W
+from boltzmann_lab.core.config import DT, FIELD_HEIGHT, FIELD_WIDTH, FPS, MAX_TEMPERATURE, WORLD_W
+from boltzmann_lab.core.simulation import TemperatureLimitExceeded
 from boltzmann_lab.ui.windows import AppWindow, MainWindow
 from boltzmann_lab.ui.theme import apply_presentation_theme, relative_luminance
 
@@ -30,6 +31,23 @@ class InterfaceTests(unittest.TestCase):
         self.window.close()
         self.window.deleteLater()
         self.app.processEvents()
+
+    def test_temperature_limit_resets_readings_and_shows_paused_controls(self):
+        w = self.window
+        w.sim.velocities.fill(10.0)
+        w.update_statistics()
+        self.assertIn("100.00", w.stats_label.text())
+
+        with patch("boltzmann_lab.ui.windows.QMessageBox.warning") as warning:
+            w.handle_temperature_limit(TemperatureLimitExceeded(100.0, MAX_TEMPERATURE))
+
+        warning.assert_called_once()
+        self.assertFalse(w.running)
+        self.assertEqual(w.start_button.text(), w.tr("start"))
+        self.assertEqual(w.status_label.text(), w.tr("paused_status"))
+        self.assertNotIn("100.00", w.stats_label.text())
+        self.assertIn(f"{w.sim.effective_temperature():.2f}", w.stats_label.text())
+        self.assertEqual(w.free_energy_times, [0.0])
 
     def test_playback_speed_changes_simulated_time_without_large_steps(self):
         for speed in (0.05, 0.25, 1.0, 1.3, 4.0, 8.0):
@@ -222,6 +240,21 @@ class InterfaceTests(unittest.TestCase):
         self.window.new_potential()
         self.assertTrue(self.window.potential_title.isChecked())
 
+    def test_clearing_or_drawing_discards_the_applied_potential(self):
+        w = self.window
+        for clear in (w.clear_potential, w.new_potential):
+            with self.subTest(action=clear.__name__):
+                w.apply_preset()
+                self.assertGreater(w.sim.mean_potential_energy(), 0.0)
+                clear()
+                self.assertFalse(w.running)
+                self.assertFalse(w.sim.potential_defined)
+                self.assertFalse(w.sim.potential.any())
+                self.assertFalse(w.sim.gradient.any())
+                self.assertEqual(w.sim.statistics(w.bins)[3], 0.0)
+                self.assertFalse(w.free_energy_times)
+                self.assertTrue(w.potential_plot.drawing_enabled)
+
     def test_vessel_and_plot_data_keep_the_same_width_after_resize(self):
         w = self.window
         w.animation_frame()
@@ -317,14 +350,18 @@ class InterfaceTests(unittest.TestCase):
         w = self.window
         w.resize(800, 600)
         w.show()
-        QTest.qWait(20)
+        scrollbar = w.controls_scroll.verticalScrollBar()
         for language in ("en", "ru"):
             w.set_language(language)
-            QTest.qWait(20)
+            scrollbar.setValue(scrollbar.minimum())
+            # Translation posts layout requests across the label, scroll area and splitter.
+            for _ in range(5):
+                self.app.processEvents()
             position = w.statistics_group.mapTo(w, w.statistics_group.rect().topLeft())
-            w.controls_scroll.verticalScrollBar().setValue(
-                w.controls_scroll.verticalScrollBar().maximum())
-            QTest.qWait(20)
+            self.assertGreater(scrollbar.maximum(), scrollbar.minimum())
+            scrollbar.setValue(scrollbar.maximum())
+            for _ in range(5):
+                self.app.processEvents()
             self.assertEqual(w.statistics_group.mapTo(w, w.statistics_group.rect().topLeft()),
                              position)
             self.assertTrue(w.statistics_group.isVisible())

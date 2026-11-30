@@ -36,6 +36,7 @@ boltzmann_lab = [
     "resources/documents/ru/*.html",
     "resources/documents/en/*.html",
     "resources/documents/guide.css",
+    "resources/images/background.png",
     "resources/images/authors/*",
     "resources/images/guide/ru/*.png",
     "resources/images/guide/ru/*.webm",

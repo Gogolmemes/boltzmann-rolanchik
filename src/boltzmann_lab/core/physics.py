@@ -60,10 +60,14 @@ def collide_numba(pos, vel, radius, world_w, world_h,
                         dy = pos[j, 1] - pos[i, 1]
                         dist2 = dx * dx + dy * dy
 
-                        if 1e-16 < dist2 < d2:
-                            dist = np.sqrt(dist2)
-                            nxn = dx / dist
-                            nyn = dy / dist
+                        if dist2 < d2:
+                            if dist2 > 1e-16:
+                                dist = np.sqrt(dist2)
+                                nxn = dx / dist
+                                nyn = dy / dist
+                            else:
+                                # Coincident centers have no geometric normal.
+                                dist, nxn, nyn = 0.0, 1.0, 0.0
                             half = 0.5 * (d - dist)
 
                             pos[i, 0] -= nxn * half
@@ -168,11 +172,14 @@ def scatter_collisions(pos, vel, radius, bx, wall_speed, geometry, vertices):
                 continue
             if ellipse:
                 u, v = cs * px + sn * py, -sn * px + cs * py
-                f = max(np.sqrt((u / a)**2 + (v / b)**2), 1e-9)
-                gu, gv = u / (a * a * f), v / (b * b * f)
-                g = np.sqrt(gu * gu + gv * gv) + 1e-12
-                distance = (f - 1.0) / g
-                nx, ny = cs * gu / g - sn * gv / g, sn * gu / g + cs * gv / g
+                f = np.sqrt((u / a)**2 + (v / b)**2)
+                if f < 1e-9:
+                    distance, nx, ny = (-a, cs, sn) if a <= b else (-b, -sn, cs)
+                else:
+                    gu, gv = u / (a * a * f), v / (b * b * f)
+                    g = np.sqrt(gu * gu + gv * gv) + 1e-12
+                    distance = (f - 1.0) / g
+                    nx, ny = cs * gu / g - sn * gv / g, sn * gu / g + cs * gv / g
             else:
                 best = np.inf
                 nx = ny = edge_x = edge_y = 0.0
@@ -269,7 +276,9 @@ class Obstacle:
         u = self.cs * d[:, 0] + self.sn * d[:, 1]
         v = -self.sn * d[:, 0] + self.cs * d[:, 1]
 
-        f = np.maximum(np.sqrt((u / self.a) ** 2 + (v / self.b) ** 2), 1e-9)
+        f = np.sqrt((u / self.a) ** 2 + (v / self.b) ** 2)
+        at_center = f < 1e-9
+        f = np.maximum(f, 1e-9)
 
         gu = u / (self.a ** 2 * f)
         gv = v / (self.b ** 2 * f)
@@ -285,6 +294,9 @@ class Obstacle:
             self.cs * nu - self.sn * nv,
             self.sn * nu + self.cs * nv,
         ))
+        # At the center the normal is undefined. Exit along the shorter axis.
+        dist[at_center] = -min(self.a, self.b)
+        normal[at_center] = (self.cs, self.sn) if self.a <= self.b else (-self.sn, self.cs)
 
         return dist, normal
 

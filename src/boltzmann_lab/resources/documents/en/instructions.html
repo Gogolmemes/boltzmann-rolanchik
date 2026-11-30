@@ -114,7 +114,7 @@
 <dt>Entropy</dt><dd>Shows how evenly the molecules are spread across sections of the field. With the same plot settings, a more even spread gives a higher value.</dd>
 <dt>Effective temperature</dt><dd>Calculated from the energy of the molecules’ current motion. It can differ from the value in the <b>Temperature</b> field.</dd>
 <dt>Mean potential energy</dt><dd>The average potential energy of the molecules at their current positions.</dd>
-<dt>Free energy</dt><dd>A reading that combines mean potential energy, the selected temperature, and entropy. It helps you compare states under the same settings.</dd>
+<dt>Free energy</dt><dd>The mean potential energy per molecule minus the selected temperature multiplied by the entropy computed over 40 bins. This bin count stays fixed for any number of molecules.</dd>
 </dl>
 <h3>Free energy over time</h3>
 <p>Click <b>Free energy F(t)</b> above the field. This opens the free energy plot and collapses the potential energy plot. The yellow line shows how free energy changes over time. The dot marks the latest recorded value. Model time stops when you pause and when Maxwell’s demon is waiting for a decision. The line can fluctuate. While the plot is collapsed, it keeps recording and the latest value is shown under <b>System state</b>.</p>
@@ -141,7 +141,7 @@
   <figcaption>The gaps in the red wall are the openings.</figcaption>
 </figure>
 <h3>Scatterers</h3>
-<p><b>Scatterers</b> are separate obstacles that molecules bounce off. Under <b>Shape</b>, choose <b>Circles</b>, <b>Ellipses</b>, <b>Triangles</b>, or <b>Mixed</b>. <b>Count per row</b>, <b>Rows</b>, and <b>Size, in pixels</b> control their arrangement and size. <b>Rotation</b> is measured in degrees and is most visible with ellipses and triangles. <b>Size increases left to right</b> and <b>Size decreases left to right</b> use five vertical rows of circles of varying size.</p>
+<p><b>Scatterers</b> are separate obstacles that molecules bounce off. Under <b>Shape</b>, choose <b>Circles</b>, <b>Ellipses</b>, <b>Triangles</b>, or <b>Mixed</b>. <b>Count per row</b> sets the number of obstacles in the main vertical column, and <b>Rows</b> sets the number of columns. Neighboring columns are staggered, with partial obstacles at the top and bottom. Use <b>Size, in pixels</b> to set the obstacle size. <b>Rotation</b> is measured in degrees and is most visible with ellipses and triangles. <b>Size increases left to right</b> and <b>Size decreases left to right</b> use five columns of circles of varying size.</p>
 <div class="pair">
 <figure>
   <img src="../../images/guide/en/barrier-controls.png" alt="Controls for obstacle shape, count, size, rows, and rotation" loading="lazy">
@@ -238,7 +238,7 @@
   <figcaption>The timer runs first. During the guess, the potential plot is collapsed so the field and histogram fit in the same view. After the answer, the dashed yellow line shows the initial distribution.</figcaption>
 </figure>
 <h3>Score and experiment results</h3>
-<p><b>Correct</b> counts correct answers out of all completed rounds. <b>Streak</b> counts consecutive correct answers. <b>Chance</b> shows the chance of a correct random guess. Before the first answer, it uses the current number of wells. After that it takes the average across all completed rounds. With three wells, a random guess has about a 33 percent chance.</p>
+<p><b>Correct</b> counts correct answers out of all completed rounds. <b>Streak</b> counts consecutive correct answers. <b>Chance</b> shows the chance of a correct random guess. Before the first answer, it uses the current number of wells and displays a dash while a new potential is being drawn. After the first answer, it takes the average across all completed rounds. With three wells, a random guess has about a 33 percent chance.</p>
 <p>Open <b>Experiment results</b> in the right panel. The table shows the initial temperature, experiment duration, number of wells, number of the well you picked, and whether you were correct. The table keeps the last 200 answers, while the score includes every completed round. <b>Reset score</b> clears both the table and the score and returns to setup.</p>
 <figure>
   <img src="../../images/guide/en/game-history.png" alt="Table with experiment conditions, chosen well number, and result" loading="lazy">

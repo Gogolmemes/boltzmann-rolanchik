@@ -142,6 +142,27 @@ class ModelLimitTests(unittest.TestCase):
             self.assertAlmostEqual(snapshot[2], sim.effective_temperature())
             self.assertAlmostEqual(snapshot[3], sim.mean_potential_energy())
 
+    def test_coincident_centers_are_resolved(self):
+        for accelerated in (False, NUMBA_OK):
+            with self.subTest(accelerated=accelerated):
+                with patch("boltzmann_lab.core.simulation.NUMBA_OK", accelerated):
+                    sim = BoltzmannSimulation()
+                    sim.n = 2
+                    sim.positions = np.array([[1.0, 0.5], [1.0, 0.5]])
+                    sim.velocities = np.zeros_like(sim.positions)
+                    sim._resolve_collisions()
+                    self.assertAlmostEqual(np.linalg.norm(sim.positions[1] - sim.positions[0]),
+                                           2 * sim.radius)
+
+                    sim.barrier_mode = 3
+                    sim.scatter_shape = 1
+                    sim.scatter_angle = 37
+                    obstacle = sim.obstacles()[0]
+                    sim.positions[0] = obstacle.center(sim.barrier_x)
+                    sim._collide_scatterers()
+                    distance, _ = obstacle.distance(sim.positions[:1], sim.barrier_x)
+                    self.assertAlmostEqual(distance[0], sim.radius)
+
 
 class RenderingAndLimitsInterfaceTests(unittest.TestCase):
     @classmethod

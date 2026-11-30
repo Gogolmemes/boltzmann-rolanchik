@@ -2,12 +2,14 @@
 from collections import deque
 from dataclasses import dataclass
 import numpy as np
-from boltzmann_lab.core.config import DT, POTENTIAL_POINTS, WORLD_H, WORLD_W
+from boltzmann_lab.core.config import DT, FIELD_HEIGHT, POTENTIAL_POINTS, WORLD_H, WORLD_W
 from boltzmann_lab.core.limits import (
     GAME_COUNT_RANGE, GAME_TEMPERATURE_RANGE, GAME_DURATION_RANGE, GAME_HEIGHT_RANGE,
     particle_capacity, require_range,
 )
 from boltzmann_lab.core.simulation import BoltzmannSimulation
+
+PARTICLE_RADIUS_PX = 2
 
 @dataclass(frozen=True)
 class Well:
@@ -115,13 +117,13 @@ class MemoryGame:
                 return i
         raise ValueError("bad_choice")
 
-    def _pack_positions(self, well, count, temperature):
-        radius = self.sim.radius
+    def _pack_positions(self, well, count, temperature, height):
+        radius = PARTICLE_RADIUS_PX / FIELD_HEIGHT
         left, right = well.left * WORLD_W + radius, well.right * WORLD_W - radius
         if right - left < 2 * radius:
             raise ValueError("narrow_well")
         grid = np.linspace(left, right, 4096)
-        energy = np.interp(grid, self.sim.potential_x, self.sim.potential) * self.sim.energy_scale
+        energy = np.interp(grid, self.sim.potential_x, self.sim.potential) * height
         weights = np.exp(np.clip(-(energy - energy.min()) / temperature, -700, 0))
         cdf = np.cumsum(weights)
         cdf /= cdf[-1]
@@ -155,15 +157,16 @@ class MemoryGame:
         if not isinstance(origin, (int, np.integer)) or not 0 <= origin < len(self.wells):
             raise ValueError("bad_choice")
         well = self.wells[origin]
-        if count > particle_capacity(2, well.right - well.left):
+        if count > particle_capacity(PARTICLE_RADIUS_PX, well.right - well.left):
             raise ValueError("packing_failed")
+        positions = self._pack_positions(well, count, temperature, height)
         self.sim.barrier_mode = 0
-        self.sim.set_radius_px(2)
+        self.sim.set_radius_px(PARTICLE_RADIUS_PX)
         self.sim.n = int(count)
         self.sim.temperature = float(temperature)
         self.sim.energy_scale = float(height)
         self.sim.reset_particles(equilibrium=False)
-        self.sim.positions = self._pack_positions(self.wells[origin], count, temperature)
+        self.sim.positions = positions
         self.sim.demon_assign_sides()
         self.initial_positions = self.sim.positions.copy()
         self.origin = int(origin)

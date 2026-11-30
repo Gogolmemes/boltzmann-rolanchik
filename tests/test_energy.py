@@ -19,6 +19,18 @@ class EnergyTests(unittest.TestCase):
         sim.reset_particles()
         return sim
 
+    def test_single_particle_has_the_selected_temperature(self):
+        sim = self.make_gas(np.zeros(POTENTIAL_POINTS))
+        sim.n = 1
+        for temperature in (0.0, 1.0):
+            with self.subTest(temperature=temperature):
+                sim.temperature = temperature
+                sim.reset_particles()
+                before = sim.positions.copy()
+                self.assertAlmostEqual(sim.effective_temperature(), temperature)
+                sim.step(DT)
+                self.assertEqual(np.array_equal(sim.positions, before), temperature == 0.0)
+
     def test_long_run_has_no_secular_energy_drift_but_temperature_fluctuates(self):
         sim = self.make_gas()
         initial = sim.mechanical_energy()
